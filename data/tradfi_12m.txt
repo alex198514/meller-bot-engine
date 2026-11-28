@@ -1,0 +1,108 @@
+12 months 2025-11-16 .. 2026-11-16; 28 of 28 instruments
+
+group     kind     var slip      n    win   avg R   total   quarters            -top3  pass
+all       all      A   low    7193  36.2%  -0.393 -2825.5   -646 -618 -873 -688   -2802  no
+all       all      A   high   7193  31.1%  -0.601 -4324.2   -1008 -947 -1280 -1089   -4282  no
+all       all      B   low    2515  41.4%  -0.213  -536.6   -109 -149 -128 -150   -544  no
+all       all      B   high   2515  37.5%  -0.343  -862.3   -212 -233 -193 -223   -860  no
+all       breakout A   low    6257  35.1%  -0.434 -2715.2   -630 -578 -831 -677   -2690  no
+all       breakout A   high   6257  29.9%  -0.663 -4148.3   -976 -892 -1220 -1060   -4112  no
+all       breakout B   low    2162  40.4%  -0.241  -521.6   -113 -145 -119 -144   -526  no
+all       breakout B   high   2162  36.4%  -0.385  -831.6   -212 -225 -181 -214   -827  no
+all       wave     A   low     936  43.2%  -0.118  -110.4   -16 -40 -42 -11   -127  no
+all       wave     A   high    936  39.6%  -0.188  -175.9   -32 -55 -59 -30   -190  no
+all       wave     B   low     353  47.6%  -0.042   -15.0   +4 -4 -9 -6   -27  no
+all       wave     B   high    353  44.2%  -0.087   -30.7   -1 -8 -12 -10   -42  no
+forex     all      A   low    3797  32.3%  -0.595 -2258.0   -508 -518 -683 -549   -1751  no
+forex     all      A   high   3797  24.3%  -0.932 -3537.1   -812 -803 -1037 -886   -2710  no
+forex     all      B   low     729  36.2%  -0.469  -342.1   -78 -114 -71 -79   -327  no
+forex     all      B   high    729  27.4%  -0.761  -554.7   -145 -176 -109 -126   -536  no
+forex     breakout A   low    3380  31.5%  -0.645 -2178.5   -496 -488 -654 -541   -1694  no
+forex     breakout A   high   3380  23.2%  -1.007 -3404.3   -787 -760 -993 -864   -2613  no
+forex     breakout B   low     644  35.9%  -0.508  -327.3   -76 -109 -68 -74   -314  no
+forex     breakout B   high    644  27.0%  -0.823  -530.3   -140 -168 -104 -118   -514  no
+forex     wave     A   low     417  38.6%  -0.191   -79.6   -12 -30 -29 -8   -75  no
+forex     wave     A   high    417  33.1%  -0.319  -132.8   -25 -42 -43 -22   -116  no
+forex     wave     B   low      85  38.8%  -0.175   -14.8   -2 -5 -3 -5   -14  no
+forex     wave     B   high     85  30.6%  -0.287   -24.4   -4 -7 -5 -8   -20  no
+metals    all      A   low    1178  42.3%  -0.120  -141.5   -10 -34 -58 -39   -70  no
+metals    all      A   high   1178  41.1%  -0.170  -200.0   -21 -48 -74 -58   -101  no
+metals    all      B   low     679  46.4%  -0.051   -34.6   +11 -9 -21 -16   -30  no
+metals    all      B   high    679  44.9%  -0.101   -68.6   +2 -16 -28 -26   -49  no
+metals    breakout A   low     976  40.2%  -0.148  -144.3   -14 -37 -57 -37   -74  no
+metals    breakout A   high    976  39.1%  -0.204  -198.6   -24 -50 -71 -54   -103  no
+metals    breakout B   low     561  44.2%  -0.079   -44.3   +2 -10 -18 -19   -36  no
+metals    breakout B   high    561  42.6%  -0.135   -75.9   -6 -16 -24 -29   -53  no
+metals    wave     A   low     202  52.5%  +0.014    +2.8   +4 +3 -2 -2   -8  no
+metals    wave     A   high    202  50.5%  -0.007    -1.4   +3 +2 -3 -4   -9  no
+metals    wave     B   low     118  56.8%  +0.083    +9.8   +9 +1 -4 +4   -1  no
+metals    wave     B   high    118  55.9%  +0.062    +7.3   +9 +0 -4 +3   -2  no
+energy    all      A   low     727  41.4%  -0.138  -100.0   -43 -16 -8 -34   +0  no
+energy    all      A   high    727  41.1%  -0.180  -130.7   -54 -21 -14 -41   +0  no
+energy    all      B   low     390  43.6%  -0.076   -29.5   -8 -4 +4 -22   +0  no
+energy    all      B   high    390  43.6%  -0.117   -45.6   -13 -8 +1 -27   +0  no
+energy    breakout A   low     589  40.4%  -0.151   -88.9   -37 -11 -8 -33   +0  no
+energy    breakout A   high    589  40.1%  -0.199  -117.4   -47 -17 -13 -40   +0  no
+energy    breakout B   low     317  43.2%  -0.082   -26.1   -6 -3 +4 -21   +0  no
+energy    breakout B   high    317  43.2%  -0.130   -41.1   -11 -7 +2 -25   +0  no
+energy    wave     A   low     138  45.7%  -0.080   -11.1   -6 -4 -0 -1   +0  no
+energy    wave     A   high    138  45.7%  -0.096   -13.3   -6 -4 -1 -1   +0  no
+energy    wave     B   low      73  45.2%  -0.046    -3.3   -2 -0 +0 -1   +0  no
+energy    wave     B   high     73  45.2%  -0.061    -4.5   -2 -1 -0 -2   +0  no
+indices   all      A   low    1491  38.7%  -0.219  -326.0   -85 -50 -124 -67   -294  no
+indices   all      A   high   1491  35.9%  -0.306  -456.5   -122 -76 -155 -104   -412  no
+indices   all      B   low     717  40.9%  -0.182  -130.4   -35 -22 -41 -33   -127  no
+indices   all      B   high    717  37.2%  -0.270  -193.4   -57 -34 -58 -44   -180  no
+indices   breakout A   low    1312  38.3%  -0.231  -303.5   -83 -41 -113 -66   -279  no
+indices   breakout A   high   1312  35.6%  -0.326  -428.1   -118 -66 -143 -102   -392  no
+indices   breakout B   low     640  40.3%  -0.194  -123.9   -33 -23 -38 -30   -122  no
+indices   breakout B   high    640  36.9%  -0.288  -184.3   -54 -34 -55 -41   -175  no
+indices   wave     A   low     179  41.3%  -0.126   -22.5   -2 -9 -11 -0   -24  no
+indices   wave     A   high    179  38.0%  -0.159   -28.4   -4 -10 -12 -2   -29  no
+indices   wave     B   low      77  45.5%  -0.085    -6.6   -2 +0 -2 -3   -11  no
+indices   wave     B   high     77  40.3%  -0.119    -9.2   -3 -0 -3 -3   -13  no
+hashhedge all      A   low    1036  42.6%  -0.111  -115.2   -44 -26 -11 -34   -68  no
+hashhedge all      A   high   1036  41.7%  -0.162  -167.6   -61 -37 -22 -48   -95  no
+hashhedge all      B   low     590  46.4%  -0.030   -17.7   +3 -12 +4 -12   -19  no
+hashhedge all      B   high    590  45.3%  -0.080   -47.2   -7 -19 -1 -20   -34  no
+hashhedge breakout A   low     840  41.1%  -0.134  -112.6   -40 -30 -12 -31   -62  no
+hashhedge breakout A   high    840  40.1%  -0.192  -161.0   -55 -40 -22 -44   -86  no
+hashhedge breakout B   low     474  44.9%  -0.048   -22.9   +2 -16 +4 -13   -22  no
+hashhedge breakout B   high    474  43.5%  -0.106   -50.1   -8 -22 -0 -20   -36  no
+hashhedge wave     A   low     196  49.0%  -0.013    -2.6   -5 +4 +2 -3   -6  no
+hashhedge wave     A   high    196  48.5%  -0.034    -6.6   -6 +3 +1 -5   -8  no
+hashhedge wave     B   low     116  52.6%  +0.045    +5.2   +1 +3 -0 +1   -3  no
+hashhedge wave     B   high    116  52.6%  +0.024    +2.8   +1 +3 -1 +0   -4  no
+
+per instrument (A, all kinds, low slippage):
+  EURUSD=X  forex     408  23.5%  -0.805  -328.4
+  GBPUSD=X  forex     393  32.8%  -0.583  -229.2
+  USDJPY=X  forex     362  32.9%  -0.605  -218.9
+  AUDUSD=X  forex     434  35.5%  -0.446  -193.8
+  USDCAD=X  forex     324  38.0%  -0.464  -150.2
+  USDCHF=X  forex     376  37.0%  -0.493  -185.3
+  NZDUSD=X  forex     443  40.2%  -0.387  -171.4
+  EURJPY=X  forex     342  28.1%  -0.624  -213.3
+  GBPJPY=X  forex     357  36.7%  -0.522  -186.2
+  EURGBP=X  forex     358  17.0%  -1.065  -381.4
+  GC=F      metals    218  38.5%  -0.172   -37.6  (HashHedge XAU)
+  SI=F      metals    252  46.4%  -0.038    -9.6  (HashHedge XAG)
+  HG=F      metals    240  42.1%  -0.132   -31.6
+  PL=F      metals    231  39.8%  -0.138   -32.0
+  PA=F      metals    237  43.9%  -0.130   -30.7
+  CL=F      energy    247  43.7%  -0.125   -30.9  (HashHedge WTI)
+  BZ=F      energy    259  42.5%  -0.089   -23.0  (HashHedge BRENT)
+  NG=F      energy    221  37.6%  -0.208   -46.1
+  ^GSPC     indices    60  36.7%  -0.236   -14.1  (HashHedge SPY)
+  ^NDX      indices    58  50.0%  +0.001    +0.1
+  ^DJI      indices    44  27.3%  -0.398   -17.5
+  ^RUT      indices   181  40.3%  -0.208   -37.6
+  ^GDAXI    indices   223  42.2%  -0.179   -39.9
+  ^FTSE     indices   196  39.8%  -0.232   -45.5
+  ^FCHI     indices   208  38.5%  -0.250   -52.0
+  ^STOXX50E indices   202  35.6%  -0.285   -57.6
+  ^N225     indices   152  35.5%  -0.250   -38.0
+  ^HSI      indices   167  37.7%  -0.142   -23.7
+
+passed: none
+saved data/tradfi_12m.json
