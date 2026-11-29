@@ -1,0 +1,51 @@
+{
+ "pick": "D7",
+ "pass": true,
+ "sets": {
+  "D3": {
+   "train": {
+    "days": 731,
+    "return_pct": 65.1,
+    "sharpe": 1.59,
+    "max_dd_pct": -23.7
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 28.6,
+    "sharpe": 1.96,
+    "max_dd_pct": -6.2
+   },
+   "funding_part_test_pct": 5.1
+  },
+  "D7": {
+   "train": {
+    "days": 731,
+    "return_pct": 62.6,
+    "sharpe": 1.64,
+    "max_dd_pct": -20.2
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 46.8,
+    "sharpe": 3.2,
+    "max_dd_pct": -4.0
+   },
+   "funding_part_test_pct": 5.4
+  },
+  "D14": {
+   "train": {
+    "days": 731,
+    "return_pct": 33.5,
+    "sharpe": 0.94,
+    "max_dd_pct": -23.5
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 26.7,
+    "sharpe": 2.08,
+    "max_dd_pct": -6.4
+   },
+   "funding_part_test_pct": 5.5
+  }
+ }
+}
