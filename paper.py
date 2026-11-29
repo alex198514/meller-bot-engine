@@ -1848,6 +1848,36 @@ def bot_results(state, journal):
     return {"since": since, "balance0": CH_BALANCE, "risk_usd": CH_RISK * CH_BALANCE, "trades": trades, "booked": booked}
 
 
+MACRO_URL = "https://nfs.faireconomy.media/ff_calendar_thisweek.json"   # Forex Factory weekly calendar, public JSON
+MACRO_CCY = ("USD", "EUR", "GBP", "JPY", "CNY")
+
+
+def macro_events(now_ms):
+    """Site only (29.11.2026): this week's High / Medium macro events for the Overview card; None when the feed
+    fails (the card is hidden then). Never touches trading or pushes."""
+    try:
+        req = urllib.request.Request(MACRO_URL, headers={"User-Agent": "Mozilla/5.0 (meller-bot site)"})
+        with urllib.request.urlopen(req, timeout=10) as res:
+            rows = json.load(res)
+    except Exception as e:
+        print(f"macro: feed failed ({type(e).__name__})")
+        return None
+    out = []
+    for r in rows if isinstance(rows, list) else []:
+        if r.get("impact") not in ("High", "Medium") or r.get("country") not in MACRO_CCY:
+            continue
+        try:
+            t = int(datetime.fromisoformat(str(r["date"])).timestamp() * 1000)
+        except Exception:
+            continue
+        if t < now_ms - 6 * 3_600_000:
+            continue
+        out.append({"t": t, "title": str(r.get("title", ""))[:80], "ccy": r["country"],
+                    "impact": "high" if r["impact"] == "High" else "medium",
+                    "forecast": str(r.get("forecast") or "")[:16], "previous": str(r.get("previous") or "")[:16]})
+    return sorted(out, key=lambda x: x["t"])[:40]
+
+
 def export_site(state, journal, now_ms, bars_of=None, light="?", setups=None, vol24=None):
     """Write SITE_DATA for the public web app from an explicit whitelist (never the raw state, never .env).
     Downloads the daily bars of any symbol missing from `bars_of`. Refuses to write if a secret value would
@@ -1928,7 +1958,8 @@ def export_site(state, journal, now_ms, bars_of=None, light="?", setups=None, vo
             "rules": {"lookback": LOOKBACK, "stop_atr": STOP_ATR, "skip_range_atr": SKIP_RANGE_ATR, "trail_atr": TRAIL_ATR, "tp_r": [m for m, _ in TPS["B"]],
                       "fee": HH_FEE, "slippage": SLIPPAGE, "leverage": LEVERAGE, "near_pct": NEAR_PCT},
             "market": market, "symbols": symbols, "positions": positions, "challenges": challenges, "events": events,
-            "bot": bot_results(state, journal), "setups": setups_export(setups or load_setups(), now_ms)}
+            "bot": bot_results(state, journal), "setups": setups_export(setups or load_setups(), now_ms),
+            "macro": macro_events(now_ms)}
     text = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     leaked = [v for v in secret_values() if v in text]
     if leaked:
