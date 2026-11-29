@@ -672,3 +672,30 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .cvcard { padding: 12px 14px; margin: 0 0 10px; }
 .cvcard svg { display: block; margin: 6px 0; }
 .cvleg { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+/* liquidation levels + macro calendar (29.11.2026) */
+.seg.liq-lev { display: flex; gap: 6px; margin: 0 2px 8px; }
+.seg.liq-lev button { flex: 1; }
+.liq { padding: 10px 14px; }
+.liq-head, .liq-row { display: grid; grid-template-columns: 64px 1fr auto 64px; gap: 10px; align-items: center; padding: 7px 0; }
+.liq-head { font-size: 12px; color: var(--muted); padding-top: 0; }
+.liq-row { border-top: 1px solid var(--line); font-size: 15px; }
+.liq-row.warn .liq-lev-x::after { content: " !"; color: var(--red); }
+.liq-row.stop { color: var(--muted); }
+.liq-lev-x { font-weight: 800; }
+.liq-bar { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.liq-bar i { display: block; height: 100%; }
+.liq-bar i.down, .liq-d.down { background: none; }
+.liq-bar i.down { background: var(--red); } .liq-bar i.up { background: var(--green); }
+.liq-d { text-align: right; } .liq-d.down { color: var(--red); } .liq-d.up { color: var(--green); }
+.macro { padding: 10px 14px; }
+.mac-legend { display: flex; gap: 14px; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+.mac-legend span { display: inline-flex; align-items: center; gap: 5px; }
+.mac-day { font-size: 12px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin: 10px 0 2px; }
+.mac-row { display: grid; grid-template-columns: 48px 10px 38px 1fr; gap: 8px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.mac-row.done { opacity: .55; }
+.mac-t { color: var(--muted); }
+.mac-ccy { font-weight: 800; }
+.mac-name small { display: block; color: var(--muted); font-size: 12px; }
+.mac-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+.mac-dot.high { background: var(--red); } .mac-dot.medium { background: var(--gold); } .mac-dot.ok { background: var(--green); }
