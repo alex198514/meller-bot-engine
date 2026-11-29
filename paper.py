@@ -2272,7 +2272,8 @@ SETUP_CARD_BARS = 60
 SETUP_SCAN_BARS = 1000            # candles fetched per symbol and timeframe (Binance maximum, incl. the open one)
 WAVE_TITLE = "🌊 Волна 3 (эксперимент)"   # second signal type (wave_test.py rules), one target, same 24 h exit
 SETUP_NOTE = "Новая стратегия, статистика копится."
-SETUP_PUSH_TFS = ("1h", "4h")     # pushed timeframes
+SETUP_PUSH_TFS = ("1h",)          # pushed timeframes; 29.11.2026: 4h off (live since 15.11: breakout 4h -76.7R, wave 4h -2R)
+SETUP_PUSH_WAVE_SIDES = ("short",)  # 29.11.2026: waves pushed only as shorts (live 1h: short +0.378R x87, long -0.082R x115); all still recorded
 SETUP_PUSH_OFF_TYPES = ("breakout",)  # 28.11.2026, confirmed by the user: no pushes for breakouts (live -127R); still recorded
 SETUP_PUSH = True                 # 17.11.2026, confirmed by the user (CLAUDE.md): training pushes for all three types
 SETUP_PUSH_RISK_USD = 10.0        # the push's size is for this risk (training on small sums); records keep SETUP_RISK_USD
@@ -2949,7 +2950,8 @@ def pick_setup_pushes(book, found, now_ms):
     within SETUP_PUSH_GAP_MS (12 hours), at most SETUP_PUSH_MAX per run, the highest relative volume first."""
     recent = {r["symbol"] for r in book["setups"] if now_ms - r.get("pushed_ms", 0) < SETUP_PUSH_GAP_MS}
     ok = sorted([(r, b) for r, b in found if (r["tf"] in SETUP_PUSH_TFS or setup_type(r) == "friend")
-                 and setup_type(r) not in SETUP_PUSH_OFF_TYPES and r["symbol"] not in recent], key=lambda x: -x[0].get("vol_x", 0))
+                 and setup_type(r) not in SETUP_PUSH_OFF_TYPES
+                 and (setup_type(r) != "wave" or r["side"] in SETUP_PUSH_WAVE_SIDES) and r["symbol"] not in recent], key=lambda x: -x[0].get("vol_x", 0))
     picked, seen = [], set()
     for r, b in ok:                                 # one push per symbol per run as well
         if r["symbol"] not in seen:
