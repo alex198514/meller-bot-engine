@@ -1,0 +1,40 @@
+# Research only: strategies_lab/carry_lab.py (cross-sectional funding carry, Binance futures, 3 years). Started by hand
+# (Actions > carry > Run workflow). Commits strategies_lab/report_carry.md and results_carry.json; never touches the bot.
+name: carry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  carry:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install numpy
+        run: pip install numpy
+      - name: Download data
+        run: python3 -u strategies_lab/lab.py download
+      - name: Run carry
+        run: python3 -u strategies_lab/carry_lab.py
+      - name: Commit report
+        run: |
+          git add -f strategies_lab/report_carry.md strategies_lab/results_carry.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "research: carry_lab report $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          exit 1
