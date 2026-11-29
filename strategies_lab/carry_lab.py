@@ -54,7 +54,7 @@ def main():
         res[f"D{D}"] = {"train": stats(pnl, day, *lab.TRAIN), "test": stats(pnl, day, *lab.TEST),
                         "funding_part_test_pct": round(100 * float(fp[(day * DAY >= lab.TEST[0]) & (day * DAY < lab.TEST[1])].sum()), 1)}
     pick = max(res, key=lambda k: res[k]["train"].get("sharpe", -9))
-    t = res[pick]["test"]; ok = t.get("sharpe", -9) > 0.5 and t.get("return_pct", -1) > 0
+    t = res[pick]["test"]; ok = bool(t.get("sharpe", -9) > 0.5 and t.get("return_pct", -1) > 0)
     fmt = lambda s: f"{s.get('return_pct')} | {s.get('sharpe')} | {s.get('max_dd_pct')}"
     md = ["# cross-sectional funding carry (market-neutral, weekly) on 3 years", "",
           f"{len(syms)} coins, Binance USDT-M, 2023-11..2026-10, costs per side {100*(FEE+SLIP):.2f}% + real funding.", "",
