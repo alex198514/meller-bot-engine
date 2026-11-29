@@ -1,0 +1,63 @@
+{
+ "pass": true,
+ "sets": {
+  "N30_cost1": {
+   "train": {
+    "days": 731,
+    "return_pct": 95.6,
+    "sharpe": 1.77,
+    "max_dd_pct": -20.7
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 15.5,
+    "sharpe": 0.79,
+    "max_dd_pct": -15.2
+   }
+  },
+  "N30_cost2": {
+   "train": {
+    "days": 731,
+    "return_pct": 81.4,
+    "sharpe": 1.58,
+    "max_dd_pct": -21.9
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 10.9,
+    "sharpe": 0.6,
+    "max_dd_pct": -16.0
+   }
+  },
+  "N50_cost1": {
+   "train": {
+    "days": 731,
+    "return_pct": 55.4,
+    "sharpe": 1.33,
+    "max_dd_pct": -19.2
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 32.5,
+    "sharpe": 1.58,
+    "max_dd_pct": -9.9
+   }
+  },
+  "N50_cost2": {
+   "train": {
+    "days": 731,
+    "return_pct": 44.4,
+    "sharpe": 1.12,
+    "max_dd_pct": -20.5
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 27.1,
+    "sharpe": 1.36,
+    "max_dd_pct": -10.5
+   }
+  }
+ },
+ "symbols": 906,
+ "dead": 19
+}
