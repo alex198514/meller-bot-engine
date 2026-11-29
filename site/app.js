@@ -34,6 +34,10 @@ const I18N = {
     news_all: "Все", news_mine: "Мои монеты", news_none: "Новостей пока нет.", news_coin: "Новости {coin}",
     news_coin_none: "Новостей за 7 дней нет", news_meta: "{n} заголовков за 7 дней · CoinDesk, Cointelegraph, Decrypt, Binance",
     delisting: "⚠ делистинг", ago_m: "{n} мин назад", ago_h: "{n} ч назад", ago_d: "{n} д назад", ago_now: "только что",
+    liq_title: "Уровни ликвидации", liq_long: "лонги", liq_short: "шорты", liq_lev: "Плечо", liq_px: "Цена ликвидации", liq_dist: "До цены",
+    liq_hint: "Расчёт от текущей цены: где закроет позицию, открытую сейчас с этим плечом (1 / плечо, без поддерживающей маржи и комиссий). Это не реальные ликвидации на бирже.",
+    liq_stop: "стоп сигнала", macro_title: "Макро-события недели", macro_high: "важное", macro_med: "среднее", macro_done: "уже вышло",
+    macro_fc: "прогноз", macro_prev: "было", macro_none: "На этой неделе важных событий больше нет",
     bubbles_btn: "Пузыри", close: "Закрыть", theme_dark: "Тёмная тема", theme_light: "Светлая тема", heat_title: "Тепловая карта",
     heat_hint: "Площадь — объём за 24ч, цвет — изменение за {p}. Нажмите на монету.", heat_loading: "загрузка изменений за {p}…",
     fng_title: "Индекс страха и жадности", fng_yday: "Вчера", fng_week: "Неделю назад", fng_30: "За 30 дней",
@@ -127,6 +131,10 @@ const I18N = {
     news_all: "All", news_mine: "My coins", news_none: "No news yet.", news_coin: "{coin} news",
     news_coin_none: "No news in 7 days", news_meta: "{n} headlines in 7 days · CoinDesk, Cointelegraph, Decrypt, Binance",
     delisting: "⚠ delisting", ago_m: "{n} min ago", ago_h: "{n} h ago", ago_d: "{n} d ago", ago_now: "just now",
+    liq_title: "Liquidation levels", liq_long: "longs", liq_short: "shorts", liq_lev: "Leverage", liq_px: "Liquidation price", liq_dist: "Distance",
+    liq_hint: "Calculated from the current price: where a position opened now with this leverage gets closed (1 / leverage, no maintenance margin or fees). Not real exchange liquidations.",
+    liq_stop: "signal stop", macro_title: "Macro events this week", macro_high: "high", macro_med: "medium", macro_done: "already out",
+    macro_fc: "forecast", macro_prev: "prev", macro_none: "No more important events this week",
     bubbles_btn: "Bubbles", close: "Close", theme_dark: "Dark theme", theme_light: "Light theme", heat_title: "Heatmap",
     heat_hint: "Area is 24h volume, colour the {p} change. Tap a coin.", heat_loading: "loading {p} changes…",
     fng_title: "Fear & Greed Index", fng_yday: "Yesterday", fng_week: "Last week", fng_30: "Last 30 days",
@@ -693,8 +701,59 @@ function renderFng() {
 
 const H = { w: 0, h: 0, rects: {} };
 
+/* ---------- liquidation levels (coin page) and macro calendar (overview), added 29.11.2026 ---------- */
+const LIQ_LEVS = [100, 50, 25, 20, 10, 5];
+
+function renderLiq(sym) {
+  const p = price(sym);
+  if (!(p > 0)) { $("liq").innerHTML = ""; return; }
+  S.liqSide = S.liqSide || "long";
+  $("liq-title").textContent = t("liq_title");
+  $("liq-side").innerHTML = ["long", "short"].map((k) =>
+    `<button type="button" data-side="${k}" class="${S.liqSide === k ? "on" : ""}">${esc(t("liq_" + k))}</button>`).join("");
+  const x = activeSetup(sym), dir = S.liqSide === "long" ? -1 : 1;
+  const rows = LIQ_LEVS.map((lev) => {
+    const lp = p * (1 + dir / lev);
+    const hitStop = x && x.side === S.liqSide && (dir < 0 ? lp > x.stop : lp < x.stop);
+    return `<div class="liq-row${hitStop ? " warn" : ""}"><span class="liq-lev-x">x${lev}</span>
+      <span class="liq-bar"><i style="width:${Math.min(100, 100 / lev * 5)}%" class="${dir < 0 ? "down" : "up"}"></i></span>
+      ${N(fmt(lp))}<span class="liq-d ${dir < 0 ? "down" : "up"}">${N((dir < 0 ? "−" : "+") + (100 / lev).toFixed(lev >= 50 ? 1 : 0) + "%")}</span></div>`;
+  }).join("");
+  const stopRow = x && x.side === S.liqSide
+    ? `<div class="liq-row stop"><span class="liq-lev-x">${esc(t("liq_stop"))}</span><span class="liq-bar"></span>${N(fmt(x.stop))}
+       <span class="liq-d">${N(sgn(100 * (x.stop / p - 1), 2) + "%")}</span></div>` : "";
+  $("liq").innerHTML = `<div class="liq-head"><span>${esc(t("liq_lev"))}</span><span></span><span>${esc(t("liq_px"))}</span><span>${esc(t("liq_dist"))}</span></div>${rows}${stopRow}`;
+  $("liq-hint").textContent = t("liq_hint");
+}
+
+function renderMacro() {
+  const ev = S.data && S.data.macro;
+  const on = Array.isArray(ev);
+  for (const id of ["macro-title", "macro", "macro-attr"]) $(id).hidden = !on;
+  if (!on) return;
+  $("macro-title").textContent = t("macro_title");
+  const now = Date.now(), loc = S.lang === "ru" ? "ru-RU" : "en-GB";
+  const day = (ms) => new Date(ms).toLocaleDateString(loc, { weekday: "short", day: "numeric", month: "short" });
+  const hm = (ms) => new Date(ms).toLocaleTimeString(loc, { hour: "2-digit", minute: "2-digit" });
+  let html = "", last = "";
+  const left = ev.filter((e) => e.t > now - 3 * 3600e3);
+  for (const e of left) {
+    const d = day(e.t);
+    if (d !== last) { html += `<div class="mac-day">${esc(d)}</div>`; last = d; }
+    const done = e.t <= now;
+    const extra = [e.forecast && `${t("macro_fc")} ${e.forecast}`, e.previous && `${t("macro_prev")} ${e.previous}`].filter(Boolean).join(" · ");
+    html += `<div class="mac-row${done ? " done" : ""}"><span class="mac-t">${N(hm(e.t))}</span>
+      <i class="mac-dot ${done ? "ok" : e.impact}" title="${esc(done ? t("macro_done") : t(e.impact === "high" ? "macro_high" : "macro_med"))}"></i>
+      <span class="mac-ccy">${esc(e.ccy)}</span><span class="mac-name">${esc(e.title)}${extra ? `<small>${esc(extra)}</small>` : ""}</span></div>`;
+  }
+  $("macro").innerHTML = `<div class="mac-legend"><span><i class="mac-dot high"></i>${esc(t("macro_high"))}</span>
+    <span><i class="mac-dot medium"></i>${esc(t("macro_med"))}</span><span><i class="mac-dot ok"></i>${esc(t("macro_done"))}</span></div>`
+    + (html || `<p class="hint">${esc(t("macro_none"))}</p>`);
+}
+
 function renderOverview() {
   renderFng();
+  renderMacro();
   renderHeat();
 }
 
@@ -1455,6 +1514,7 @@ async function renderSignal() {
   renderSigNews(sym);
   renderTfs(sym);
   renderSetupBanner(sym);
+  renderLiq(sym);
   const bot = isBot(sym);
   $("lvl-legend").innerHTML = `<span><i></i>${esc(t("lv20"))}</span>` + (bot ? `<span><i class="bot"></i>${esc(t("bot_level"))}</span>` : "") +
     (bot && S.tf === "1d" ? `<span><i class="proj"></i>${esc(t("proj_level"))}</span>` : "");
@@ -2166,6 +2226,7 @@ $("sg-list").addEventListener("click", (e) => {
   if (x && S.bySym[x.symbol]) openCoin(x.symbol, x);
 });
 $("coin-back").addEventListener("click", closeCoin);
+$("liq-side").addEventListener("click", (e) => { const b = e.target.closest("button[data-side]"); if (b) { S.liqSide = b.dataset.side; renderLiq(S.coin); } });
 $("coin-waves").addEventListener("click", () => { S.wCoin = S.coin; S.coinPushed = false; show("waves"); });
 $("w-search").addEventListener("input", wSuggest);
 $("w-search").addEventListener("keydown", (e) => {
