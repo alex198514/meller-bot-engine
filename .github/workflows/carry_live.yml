@@ -1,0 +1,43 @@
+# Observation only: carry_live.py (funding carry on paper, no pushes, no money). Once a day after the daily candle;
+# Monday's run rebuilds the portfolio. Commits data/carry_live.json and data/carry_live.md; never touches the bot.
+name: carry_live
+
+on:
+  schedule:
+    - cron: "41 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: carry_live
+
+jobs:
+  carry_live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Run
+        run: python3 -u carry_live.py
+      - name: Commit
+        run: |
+          git add -f data/carry_live.json data/carry_live.md
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "carry_live: $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          exit 1
