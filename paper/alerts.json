@@ -1,7 +1,5 @@
 {
- "near": {
-  "ZEC": "2026-12-04"
- },
+ "near": {},
  "positions": {
   "A:GMXUSDT:2026-11-27": [
    "STOP"
