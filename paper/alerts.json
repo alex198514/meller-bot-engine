@@ -1,4 +1,11 @@
 {
  "near": {},
- "positions": {}
+ "positions": {
+  "A:DODOUSDT:2026-11-24": [
+   "STOP"
+  ],
+  "B:DODOUSDT:2026-11-24": [
+   "STOP"
+  ]
+ }
 }
