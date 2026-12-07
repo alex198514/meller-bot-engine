@@ -1,0 +1,7 @@
+# funding carry: paper vs backtest vs real execution
+
+Reconciliation since 2026-12-06. Per trade: data/carry_recon.csv. Real = Binance futures bid/ask at the run, taker 0.05%, funding actually charged. Backtest = futures daily close at Monday 00:00 UTC, 0.08% per side.
+
+| week | trades | paper % | backtest % | real % | real − bt % | entry | exit | fees | funding | biggest |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 2026-11-29 → 2026-12-06 (est) | 32 | -0.36 | -0.46 | 0.63 | 1.09 | 0.38 | 0.66 | 0.04 | 0.01 | цена выхода |
