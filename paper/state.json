@@ -6,165 +6,165 @@
   "slippage": 0.0005,
   "symbols": {
     "BTCUSDT": {
-      "last_processed": "2026-12-06",
+      "last_processed": "2026-12-07",
       "position": null,
-      "last_close": 46428.74,
+      "last_close": 47428.06,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 65447.0,
-        "atr": 3402.0666666666675
+        "day": "2026-12-08",
+        "breakout_above": 65002.0,
+        "atr": 3255.6522222222225
       },
       "position_b": null
     },
     "ETHUSDT": {
-      "last_processed": "2026-12-06",
+      "last_processed": "2026-12-07",
       "position": null,
-      "last_close": 1431.96,
+      "last_close": 1442.96,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 1845.07,
-        "atr": 111.35909090909091
+        "atr": 102.96666666666668
       },
       "position_b": null
     },
     "SOLUSDT": {
-      "last_processed": "2026-12-06",
+      "last_processed": "2026-12-07",
       "position": null,
-      "last_close": 61.2,
+      "last_close": 59.15,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 78.48,
-        "atr": 5.522222222222222
+        "atr": 4.784
       },
       "position_b": null
     },
     "BNBUSDT": {
-      "last_processed": "2026-12-06",
+      "last_processed": "2026-12-07",
       "position": null,
-      "last_close": 458.57,
+      "last_close": 450.27,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 599.42,
-        "atr": 32.012
+        "day": "2026-12-08",
+        "breakout_above": 598.0,
+        "atr": 30.809000000000005
       },
       "position_b": null
     },
     "XRPUSDT": {
-      "last_processed": "2026-12-06",
+      "last_processed": "2026-12-07",
       "position": null,
-      "last_close": 0.7698,
+      "last_close": 0.7875,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 1.026,
-        "atr": 0.06335555555555555
+        "atr": 0.05662222222222223
       },
       "position_b": null
     },
     "ADAUSDT": {
       "since": "2026-11-04",
       "position": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.1291,
+      "last_processed": "2026-12-07",
+      "last_close": 0.1292,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.1566,
-        "atr": 0.0094
+        "day": "2026-12-08",
+        "breakout_above": 0.1564,
+        "atr": 0.008945454545454545
       },
       "position_b": null
     },
     "DOGEUSDT": {
       "since": "2026-11-04",
       "position": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.04905,
+      "last_processed": "2026-12-07",
+      "last_close": 0.04858,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.06083,
-        "atr": 0.00400818181818182
+        "atr": 0.003692727272727274
       },
       "position_b": null
     },
     "LINKUSDT": {
       "since": "2026-11-04",
       "position": null,
-      "last_processed": "2026-12-06",
-      "last_close": 7.548,
+      "last_processed": "2026-12-07",
+      "last_close": 7.421,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 9.718,
-        "atr": 0.560666666666667
+        "atr": 0.523166666666667
       },
       "position_b": null
     },
     "LTCUSDT": {
       "since": "2026-11-04",
       "position": null,
-      "last_processed": "2026-12-06",
-      "last_close": 34.72,
+      "last_processed": "2026-12-07",
+      "last_close": 35.06,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 45.68,
-        "atr": 2.5107692307692306
+        "atr": 2.313846153846154
       },
       "position_b": null
     },
     "AVAXUSDT": {
       "since": "2026-11-04",
       "position": null,
-      "last_processed": "2026-12-06",
-      "last_close": 5.673,
+      "last_processed": "2026-12-07",
+      "last_close": 5.572,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 7.318,
-        "atr": 0.40375000000000005
+        "day": "2026-12-08",
+        "breakout_above": 7.299,
+        "atr": 0.37274999999999997
       },
       "position_b": null
     },
     "DOTUSDT": {
       "since": "2026-11-04",
       "position": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.523,
+      "last_processed": "2026-12-07",
+      "last_close": 0.528,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.747,
-        "atr": 0.049272727272727274
+        "day": "2026-12-08",
+        "breakout_above": 0.745,
+        "atr": 0.04500000000000001
       },
       "position_b": null
     },
     "TRXUSDT": {
       "since": "2026-11-04",
       "position": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.2641,
+      "last_processed": "2026-12-07",
+      "last_close": 0.2661,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.3137,
-        "atr": 0.007600000000000006
+        "atr": 0.0071818181818181885
       },
       "position_b": null
     },
     "ATOMUSDT": {
       "since": "2026-11-04",
       "position": null,
-      "last_processed": "2026-12-06",
-      "last_close": 1.044,
+      "last_processed": "2026-12-07",
+      "last_close": 1.036,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 1.347,
-        "atr": 0.0795
+        "day": "2026-12-08",
+        "breakout_above": 1.334,
+        "atr": 0.07223076923076924
       },
       "position_b": null
     },
     "XLMUSDT": {
       "since": "2026-11-04",
       "position": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.1198,
+      "last_processed": "2026-12-07",
+      "last_close": 0.1235,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.1428,
-        "atr": 0.008388888888888887
+        "atr": 0.00784444444444444
       },
       "position_b": null
     },
@@ -172,238 +172,238 @@
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 3.23e-06,
+      "last_processed": "2026-12-07",
+      "last_close": 3.29e-06,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 3.92e-06,
-        "atr": 2.3090909090909098e-07
+        "atr": 2.1545454545454547e-07
       }
     },
     "AAVEUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 85.26,
+      "last_processed": "2026-12-07",
+      "last_close": 85.03,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 114.51,
-        "atr": 6.807692307692307
+        "day": "2026-12-08",
+        "breakout_above": 112.96,
+        "atr": 6.362307692307691
       }
     },
     "LDOUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.1996,
+      "last_processed": "2026-12-07",
+      "last_close": 0.198,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.2815,
-        "atr": 0.020699999999999996
+        "day": "2026-12-08",
+        "breakout_above": 0.279,
+        "atr": 0.01794
       }
     },
     "UNIUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 4.008,
+      "last_processed": "2026-12-07",
+      "last_close": 3.908,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 5.454,
-        "atr": 0.3673846153846154
+        "day": "2026-12-08",
+        "breakout_above": 5.319,
+        "atr": 0.33407692307692305
       }
     },
     "ZECUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 818.18,
+      "last_processed": "2026-12-07",
+      "last_close": 740.59,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 984.18,
-        "atr": 101.86916666666669
+        "atr": 99.85500000000002
       }
     },
     "BCHUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 180.4,
+      "last_processed": "2026-12-07",
+      "last_close": 185.7,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 220.0,
-        "atr": 18.03333333333334
+        "atr": 17.300000000000004
       }
     },
     "APTUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.3647,
+      "last_processed": "2026-12-07",
+      "last_close": 0.3547,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.4625,
-        "atr": 0.03202727272727273
+        "day": "2026-12-08",
+        "breakout_above": 0.4549,
+        "atr": 0.0307
       }
     },
     "OPUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0658,
+      "last_processed": "2026-12-07",
+      "last_close": 0.0633,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.0812,
-        "atr": 0.006600000000000001
+        "day": "2026-12-08",
+        "breakout_above": 0.0789,
+        "atr": 0.006354545454545455
       }
     },
     "ACHUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.00307,
+      "last_processed": "2026-12-07",
+      "last_close": 0.00308,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.00386,
-        "atr": 0.00024888888888888893
+        "atr": 0.00022555555555555556
       }
     },
     "ANKRUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0026,
+      "last_processed": "2026-12-07",
+      "last_close": 0.00261,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.00336,
-        "atr": 0.00018916666666666672
+        "atr": 0.00018181818181818186
       }
     },
     "APEUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0362,
+      "last_processed": "2026-12-07",
+      "last_close": 0.039,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.0828,
-        "atr": 0.0057599999999999995
+        "day": "2026-12-08",
+        "breakout_above": 0.0824,
+        "atr": 0.00552
       }
     },
     "API3USDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.1457,
+      "last_processed": "2026-12-07",
+      "last_close": 0.147,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.1909,
-        "atr": 0.010841666666666666
+        "day": "2026-12-08",
+        "breakout_above": 0.1896,
+        "atr": 0.010327272727272728
       }
     },
     "ARUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 1.888,
+      "last_processed": "2026-12-07",
+      "last_close": 1.876,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 2.615,
-        "atr": 0.1741666666666667
+        "day": "2026-12-08",
+        "breakout_above": 2.566,
+        "atr": 0.1523846153846154
       }
     },
     "AUCTIONUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 1.963,
+      "last_processed": "2026-12-07",
+      "last_close": 1.922,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 2.754,
-        "atr": 0.16245454545454546
+        "atr": 0.15881818181818183
       }
     },
     "BELUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0721,
+      "last_processed": "2026-12-07",
+      "last_close": 0.0713,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.0886,
-        "atr": 0.005866666666666669
+        "atr": 0.005800000000000003
       }
     },
     "BICOUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.00773,
+      "last_processed": "2026-12-07",
+      "last_close": 0.00792,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.01191,
-        "atr": 0.0009645454545454545
+        "day": "2026-12-08",
+        "breakout_above": 0.01184,
+        "atr": 0.0008963636363636361
       }
     },
     "CAKEUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 1.372,
+      "last_processed": "2026-12-07",
+      "last_close": 1.322,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 1.664,
-        "atr": 0.10000000000000003
+        "day": "2026-12-08",
+        "breakout_above": 1.66,
+        "atr": 0.09400000000000004
       }
     },
     "CFXUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0259,
+      "last_processed": "2026-12-07",
+      "last_close": 0.02705,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.03507,
-        "atr": 0.002555
+        "atr": 0.0024009999999999995
       }
     },
     "CHZUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.00723,
+      "last_processed": "2026-12-07",
+      "last_close": 0.00719,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.00995,
-        "atr": 0.0005533333333333333
+        "atr": 0.0005325
       }
     },
     "CKBUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.001426,
+      "last_processed": "2026-12-07",
+      "last_close": 0.001597,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.00213,
         "atr": 0.00024366666666666666
       }
@@ -412,496 +412,496 @@
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 11.33,
+      "last_processed": "2026-12-07",
+      "last_close": 11.56,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 18.72,
-        "atr": 1.0066666666666668
+        "atr": 0.9533333333333331
       }
     },
     "DASHUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 29.31,
+      "last_processed": "2026-12-07",
+      "last_close": 29.67,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 38.95,
-        "atr": 2.6809090909090894
+        "day": "2026-12-08",
+        "breakout_above": 38.7,
+        "atr": 2.465833333333332
       }
     },
     "DODOUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.03639,
+      "last_processed": "2026-12-07",
+      "last_close": 0.03445,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.04588,
-        "atr": 0.004234166666666667
+        "atr": 0.004147692307692308
       }
     },
     "DUSKUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0498,
+      "last_processed": "2026-12-07",
+      "last_close": 0.0497,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.0657,
-        "atr": 0.003833333333333334
+        "atr": 0.0037750000000000006
       }
     },
     "EGLDUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 1.838,
+      "last_processed": "2026-12-07",
+      "last_close": 1.818,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 2.623,
-        "atr": 0.15990909090909086
+        "day": "2026-12-08",
+        "breakout_above": 2.613,
+        "atr": 0.14024999999999999
       }
     },
     "ENJUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.01561,
+      "last_processed": "2026-12-07",
+      "last_close": 0.0156,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.01963,
-        "atr": 0.0011099999999999999
+        "atr": 0.0010183333333333331
       }
     },
     "ENSUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 2.85,
+      "last_processed": "2026-12-07",
+      "last_close": 2.82,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 3.99,
-        "atr": 0.25799999999999995
+        "day": "2026-12-08",
+        "breakout_above": 3.97,
+        "atr": 0.2158333333333333
       }
     },
     "FETUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0944,
+      "last_processed": "2026-12-07",
+      "last_close": 0.0912,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.135,
-        "atr": 0.010124999999999997
+        "day": "2026-12-08",
+        "breakout_above": 0.1337,
+        "atr": 0.009324999999999998
       }
     },
     "FILUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.4144,
+      "last_processed": "2026-12-07",
+      "last_close": 0.403,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.6136,
-        "atr": 0.04083076923076923
+        "day": "2026-12-08",
+        "breakout_above": 0.6092,
+        "atr": 0.03796153846153846
       }
     },
     "GMTUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.00427,
+      "last_processed": "2026-12-07",
+      "last_close": 0.00425,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.00568,
-        "atr": 0.0003172727272727272
+        "day": "2026-12-08",
+        "breakout_above": 0.00565,
+        "atr": 0.00029909090909090895
       }
     },
     "GMXUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 6.92,
+      "last_processed": "2026-12-07",
+      "last_close": 7.01,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 8.88,
-        "atr": 0.5554545454545455
+        "atr": 0.5545454545454547
       }
     },
     "GRTUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.01474,
+      "last_processed": "2026-12-07",
+      "last_close": 0.01488,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.01811,
-        "atr": 0.0012472727272727275
+        "atr": 0.0010230769230769234
       }
     },
     "HBARUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.05,
+      "last_processed": "2026-12-07",
+      "last_close": 0.04903,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.05879,
-        "atr": 0.004247777777777777
+        "day": "2026-12-08",
+        "breakout_above": 0.05835,
+        "atr": 0.00401875
       }
     },
     "ICPUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 1.633,
+      "last_processed": "2026-12-07",
+      "last_close": 1.63,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 2.508,
-        "atr": 0.14636363636363636
+        "day": "2026-12-08",
+        "breakout_above": 2.323,
+        "atr": 0.1329090909090909
       }
     },
     "ILVUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 1.94,
+      "last_processed": "2026-12-07",
+      "last_close": 1.97,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 2.43,
-        "atr": 0.1472727272727272
+        "atr": 0.13818181818181813
       }
     },
     "IMXUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0771,
+      "last_processed": "2026-12-07",
+      "last_close": 0.0743,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.1004,
-        "atr": 0.006191666666666667
+        "day": "2026-12-08",
+        "breakout_above": 0.1001,
+        "atr": 0.005908333333333334
       }
     },
     "INJUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 5.32,
+      "last_processed": "2026-12-07",
+      "last_close": 5.297,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 7.736,
-        "atr": 0.5610833333333332
+        "day": "2026-12-08",
+        "breakout_above": 7.465,
+        "atr": 0.5255454545454543
       }
     },
     "IOSTUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.000505,
+      "last_processed": "2026-12-07",
+      "last_close": 0.000503,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.000642,
-        "atr": 4.5636363636363644e-05
+        "atr": 3.981818181818182e-05
       }
     },
     "JASMYUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.00295,
+      "last_processed": "2026-12-07",
+      "last_close": 0.00279,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.00335,
-        "atr": 0.00020999999999999995
+        "day": "2026-12-08",
+        "breakout_above": 0.00333,
+        "atr": 0.00021249999999999996
       }
     },
     "JOEUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0156,
+      "last_processed": "2026-12-07",
+      "last_close": 0.0159,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.0223,
-        "atr": 0.0016000000000000007
+        "atr": 0.0015727272727272734
       }
     },
     "LPTUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.894,
+      "last_processed": "2026-12-07",
+      "last_close": 0.895,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 1.109,
-        "atr": 0.07209090909090914
+        "day": "2026-12-08",
+        "breakout_above": 1.107,
+        "atr": 0.06745454545454549
       }
     },
     "LSKUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.107,
+      "last_processed": "2026-12-07",
+      "last_close": 0.1076,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.1726,
-        "atr": 0.009633333333333336
+        "atr": 0.008346153846153847
       }
     },
     "MANAUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0509,
+      "last_processed": "2026-12-07",
+      "last_close": 0.051,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.062,
-        "atr": 0.0034500000000000004
+        "day": "2026-12-08",
+        "breakout_above": 0.0619,
+        "atr": 0.0033181818181818186
       }
     },
     "MASKUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.239,
+      "last_processed": "2026-12-07",
+      "last_close": 0.236,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.308,
-        "atr": 0.017249999999999998
+        "day": "2026-12-08",
+        "breakout_above": 0.295,
+        "atr": 0.016416666666666666
       }
     },
     "NEOUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 1.312,
+      "last_processed": "2026-12-07",
+      "last_close": 1.362,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 1.645,
-        "atr": 0.10200000000000004
+        "atr": 0.09654545454545457
       }
     },
     "ONGUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.04314,
+      "last_processed": "2026-12-07",
+      "last_close": 0.04449,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.05821,
-        "atr": 0.0039700000000000004
+        "atr": 0.0037772727272727276
       }
     },
     "PEOPLEUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.00396,
+      "last_processed": "2026-12-07",
+      "last_close": 0.00397,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.00544,
-        "atr": 0.0003987500000000001
+        "atr": 0.0003650000000000001
       }
     },
     "POLYXUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.02117,
+      "last_processed": "2026-12-07",
+      "last_close": 0.02159,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.02727,
-        "atr": 0.0017212500000000001
+        "atr": 0.0015677777777777775
       }
     },
     "ROSEUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.00347,
+      "last_processed": "2026-12-07",
+      "last_close": 0.00342,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.00501,
-        "atr": 0.00031333333333333327
+        "atr": 0.0002983333333333333
       }
     },
     "RSRUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.001004,
+      "last_processed": "2026-12-07",
+      "last_close": 0.001002,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.001367,
-        "atr": 8.02727272727273e-05
+        "day": "2026-12-08",
+        "breakout_above": 0.001339,
+        "atr": 7.800000000000003e-05
       }
     },
     "RUNEUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.446,
+      "last_processed": "2026-12-07",
+      "last_close": 0.441,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.598,
-        "atr": 0.04099999999999997
+        "atr": 0.03909999999999997
       }
     },
     "SANDUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.02897,
+      "last_processed": "2026-12-07",
+      "last_close": 0.02856,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.037,
-        "atr": 0.0024600000000000004
+        "atr": 0.002318181818181819
       }
     },
     "SPELLUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 4.96e-05,
+      "last_processed": "2026-12-07",
+      "last_close": 5.14e-05,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 6.5e-05,
-        "atr": 3.839999999999999e-06
+        "day": "2026-12-08",
+        "breakout_above": 6.46e-05,
+        "atr": 3.729999999999999e-06
       }
     },
     "STXUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.2058,
+      "last_processed": "2026-12-07",
+      "last_close": 0.2129,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.2827,
-        "atr": 0.020645454545454554
+        "day": "2026-12-08",
+        "breakout_above": 0.2821,
+        "atr": 0.019909090909090914
       }
     },
     "TRBUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 11.31,
+      "last_processed": "2026-12-07",
+      "last_close": 11.44,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 13.97,
-        "atr": 0.9383333333333335
+        "atr": 0.8369230769230771
       }
     },
     "UMAUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.193,
+      "last_processed": "2026-12-07",
+      "last_close": 0.195,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.268,
-        "atr": 0.015363636363636359
+        "day": "2026-12-08",
+        "breakout_above": 0.266,
+        "atr": 0.014454545454545453
       }
     },
     "VETUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.004085,
+      "last_processed": "2026-12-07",
+      "last_close": 0.004032,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.005092,
-        "atr": 0.0003779000000000001
+        "atr": 0.0003474000000000001
       }
     },
     "WOOUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0084,
+      "last_processed": "2026-12-07",
+      "last_close": 0.00911,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.01016,
-        "atr": 0.0005912499999999999
+        "atr": 0.0007622222222222224
       }
     },
     "YGGUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.01851,
+      "last_processed": "2026-12-07",
+      "last_close": 0.01839,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.02195,
-        "atr": 0.0014672727272727261
+        "atr": 0.00144090909090909
       }
     },
     "ZRXUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0649,
+      "last_processed": "2026-12-07",
+      "last_close": 0.0655,
       "watch": {
-        "day": "2026-12-07",
+        "day": "2026-12-08",
         "breakout_above": 0.0826,
-        "atr": 0.004675000000000001
+        "atr": 0.004416666666666668
       }
     },
     "1INCHUSDT": {
       "since": "2026-11-09",
       "position": null,
       "position_b": null,
-      "last_processed": "2026-12-06",
-      "last_close": 0.0473,
+      "last_processed": "2026-12-07",
+      "last_close": 0.0478,
       "watch": {
-        "day": "2026-12-07",
-        "breakout_above": 0.0689,
-        "atr": 0.0034166666666666646
+        "day": "2026-12-08",
+        "breakout_above": 0.0688,
+        "atr": 0.003115384615384613
       }
     }
   },
-  "updated_at": "2026-12-07 05:16 UTC",
+  "updated_at": "2026-12-08 05:16 UTC",
   "funding": "real Binance USDT-M funding, added to open positions every run",
   "challenge_archive": [
     {
@@ -970,7 +970,7 @@
         "risk_usd": 50.0
       }
     ],
-    "last_day": "2026-12-06",
+    "last_day": "2026-12-07",
     "near_alerted": false,
     "target_pct": 5.0,
     "max_loss_pct": 10.0,
@@ -1013,7 +1013,7 @@
         "risk_usd": 50.0
       }
     ],
-    "last_day": "2026-12-06",
+    "last_day": "2026-12-07",
     "near_alerted": false,
     "target_pct": 5.0,
     "max_loss_pct": 10.0,
@@ -1092,7 +1092,7 @@
     }
   ],
   "summary_push": {
-    "day": "2026-12-06",
+    "day": "2026-12-07",
     "error": null
   },
   "equity_log": {
@@ -1226,6 +1226,11 @@
         1,
         1,
         9896.85
+      ],
+      "2026-12-07": [
+        1,
+        1,
+        9896.85
       ]
     },
     "B": {
@@ -1355,6 +1360,11 @@
         9896.85
       ],
       "2026-12-06": [
+        1,
+        1,
+        9896.85
+      ],
+      "2026-12-07": [
         1,
         1,
         9896.85
