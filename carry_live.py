@@ -139,14 +139,17 @@ def main():
             pnl += w * (c1 / c0 - 1) - w * f
         eq *= 1 + pnl
     monday = datetime.fromisoformat(dlast).weekday() == 6        # the last closed day is Sunday -> Monday rebalance
-    if not st["w"] or (monday and (not st["weeks"] or st["weeks"][-1]["from"] != dlast)):
+    # catch-up (fix 16.12): if the Monday run was skipped, rebalance at the next run instead of never
+    due = bool(st["weeks"]) and (datetime.fromisoformat(dlast) - datetime.fromisoformat(st["weeks"][-1]["from"])).days >= 7
+    if not st["w"] or (monday and (not st["weeks"] or st["weeks"][-1]["from"] != dlast)) or due:
         new, turn, src, ranks = rebalance(st, closes, vols)
         eq *= 1 - turn * COST
         if st["eq"]:
             wk0 = st["weeks"][-1]["eq_start"] if st["weeks"] else 1.0
             if st["weeks"]: st["weeks"][-1].update(eq_end=round(eq, 5), ret_pct=round(100 * (eq / wk0 - 1), 2))
         st["weeks"].append({"from": dlast, "eq_start": round(eq, 5), "longs": sorted(s for s in new if new[s] > 0),
-                            "shorts": sorted(s for s in new if new[s] < 0), "turnover": round(turn, 3), "funding_source": src})
+                            "shorts": sorted(s for s in new if new[s] < 0), "turnover": round(turn, 3), "funding_source": src,
+                            "late_days": (datetime.fromisoformat(dlast).weekday() + 1) % 7})
         st["w"] = new; st["ranks"] = ranks
         if not st["start"]: st["start"] = dlast
     st["last_day"] = dlast
