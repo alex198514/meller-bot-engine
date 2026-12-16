@@ -5,6 +5,7 @@ name: carry_live
 on:
   schedule:
     - cron: "41 6 * * *"
+    - cron: '41 8 * * *'   # backup: GitHub sometimes skips the 06:41 run (Dec 14); a second run the same day is harmless
   workflow_dispatch:
 
 permissions:
