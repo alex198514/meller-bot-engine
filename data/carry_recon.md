@@ -4,4 +4,5 @@ Reconciliation since 2026-12-06. Per trade: data/carry_recon.csv. Real = Binance
 
 | week | trades | paper % | backtest % | real % | real − bt % | entry | exit | fees | funding | biggest |
 |---|---|---|---|---|---|---|---|---|---|---|
+| 2026-12-06 → 2026-12-15 | 32 | 0.09 | 0.23 | -0.68 | -0.9 | -0.96 | 0.12 | 0.02 | -0.09 | цена входа |
 | 2026-11-29 → 2026-12-06 (est) | 32 | -0.36 | -0.46 | 0.63 | 1.09 | 0.38 | 0.66 | 0.04 | 0.01 | цена выхода |
