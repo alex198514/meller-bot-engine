@@ -4,6 +4,10 @@
 const I18N = {
   ru: {
     tab_signals: "Сигналы", back: "Назад",
+    lq_mag_go_up: "Цена скорее потянется вверх, к {p} ({pc}): там ближе всего крупное скопление шортов.",
+    lq_mag_go_dn: "Цена скорее потянется вниз, к {p} ({pc}): там ближе всего крупное скопление лонгов.",
+    lq_mag_eq: "Равновесие: скопления сверху ({a}) и снизу ({b}) тянут одинаково, явного магнита нет.",
+    lq_mag_none: "Крупных скоплений рядом нет.",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -105,6 +109,10 @@ const I18N = {
   },
   en: {
     tab_signals: "Signals", back: "Back",
+    lq_mag_go_up: "Price is more likely pulled up to {p} ({pc}): the nearest big cluster of shorts is there.",
+    lq_mag_go_dn: "Price is more likely pulled down to {p} ({pc}): the nearest big cluster of longs is there.",
+    lq_mag_eq: "Balanced: clusters above ({a}) and below ({b}) pull about equally, no clear magnet.",
+    lq_mag_none: "No big clusters nearby.",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -2308,7 +2316,28 @@ async function drawLiq(key) {
   const big = (arr) => { let b = -1; arr.forEach((v, i) => { if (v > (b < 0 ? 0 : arr[b])) b = i; }); return b < 0 ? null : lo + (b + 0.5) * heat.bw; };
   const topUp = big(heat.up), topDn = big(heat.dn);
   const pc = (p) => (p >= last ? "+" : "−") + Math.abs((p / last - 1) * 100).toFixed(1) + "%";
-  $("lq-info").innerHTML = `<div class="lqrow up"><span>${esc(t("lq_above"))}</span><b>${topUp ? fmt(topUp) + " · " + pc(topUp) : "—"}</b></div>
+  // nearest big cluster on each side (at least half of that side's peak); pull = size / distance
+  const near = (arr, above) => {
+    const pk = Math.max(...arr); if (!pk) return null;
+    let best = null;
+    arr.forEach((v, i) => {
+      if (v < pk * 0.5) return;
+      const p = lo + (i + 0.5) * heat.bw, d = Math.abs(p / last - 1);
+      if ((above ? p > last : p < last) && (!best || d < best.d)) best = { p, d, v };
+    });
+    return best;
+  };
+  const nU = near(heat.up, true), nD = near(heat.dn, false);
+  const pull = (x) => (x ? x.v / Math.max(x.d, 0.002) : 0), pu = pull(nU), pd = pull(nD);
+  let mag;
+  if (!nU && !nD) mag = `<div class="lqmag">${esc(t("lq_mag_none"))}</div>`;
+  else {
+    const dir = pu > pd * 1.3 ? "up" : pd > pu * 1.3 ? "dn" : "eq", x = dir === "up" ? nU : nD;
+    mag = dir === "eq"
+      ? `<div class="lqmag eq">⚖️ ${esc(t("lq_mag_eq", { a: nU ? fmt(nU.p) : "—", b: nD ? fmt(nD.p) : "—" }))}</div>`
+      : `<div class="lqmag ${dir}">${dir === "up" ? "🧲⬆" : "🧲⬇"} ${esc(t(dir === "up" ? "lq_mag_go_up" : "lq_mag_go_dn", { p: fmt(x.p), pc: pc(x.p) }))}</div>`;
+  }
+  $("lq-info").innerHTML = mag + `<div class="lqrow up"><span>${esc(t("lq_above"))}</span><b>${topUp ? fmt(topUp) + " · " + pc(topUp) : "—"}</b></div>
     <div class="lqrow dn"><span>${esc(t("lq_below"))}</span><b>${topDn ? fmt(topDn) + " · " + pc(topDn) : "—"}</b></div>`;
   const box = el.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
   const W = box.clientWidth || 340, H = Math.round(Math.min(560, Math.max(380, W * 1.15)));

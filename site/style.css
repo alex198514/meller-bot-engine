@@ -718,3 +718,7 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .lqrow { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; padding: 4px 0; }
 .lqrow span { color: var(--muted); }
 .lqrow.up b { color: var(--red); } .lqrow.dn b { color: var(--green); }
+.lqmag { font-size: 15px; font-weight: 800; line-height: 1.35; padding: 10px 12px; margin: 0 0 8px; border-radius: 12px; background: #0b0f24; color: #fff; }
+.lqmag.up { box-shadow: 0 0 0 1.5px #ff4d7d, 0 0 14px rgba(255,77,125,0.35); }
+.lqmag.dn { box-shadow: 0 0 0 1.5px #3dffa0, 0 0 14px rgba(61,255,160,0.35); }
+.lqmag.eq { box-shadow: 0 0 0 1.5px rgba(200,180,255,0.6); }
