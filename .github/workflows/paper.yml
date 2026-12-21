@@ -77,6 +77,12 @@ jobs:
         continue-on-error: true    # the last step fails the job
         run: python3 -u paper.py --watch
 
+      - name: Liquidation-magnet check (hourly, logs calls and their 24h result; app shows the hit rate)
+        id: magnet
+        if: ${{ always() && steps.watch.outcome == 'success' }}
+        continue-on-error: true    # never blocks the publish step
+        run: python3 -u magnet.py
+
       - name: Friend's setup (15m)
         id: friend
         if: ${{ inputs.mode == 'friend' && !inputs.demo && !inputs.demo_en && !inputs.weekly_demo }}
@@ -115,8 +121,9 @@ jobs:
         run: |
           git add paper/alerts.json
           if [ -f setups.json ]; then git add setups.json; fi
+          if [ -f paper/magnet_log.json ]; then git add paper/magnet_log.json; fi
           if git diff --cached --quiet; then
-            echo "alerts.json and setups.json unchanged: nothing to commit"
+            echo "alerts.json, setups.json and magnet_log.json unchanged: nothing to commit"
             exit 0
           fi
           git config user.name "github-actions[bot]"
