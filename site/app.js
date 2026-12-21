@@ -23,6 +23,10 @@ const I18N = {
     dc_eq: "Сегодня равновесие: явного магнита нет", dc_from: "утром цена была {p}", dc_open: "итог в 20:00", dc_hit: "сбылось",
     dc_miss: "не сбылось", dc_none: "без прогноза", dc_score: "сбылось {h} из {n}", dc_more: "Карта ликвидаций →",
     dc_first: "Первый прогноз появится завтра в 08:00, итог вечером в 20:00.",
+    lv_title: "Ликвидации вживую · Binance", lv_since: "за {m} мин", lv_longs: "Выбило лонгов", lv_shorts: "Выбило шортов",
+    lv_long: "лонг выбит", lv_short: "шорт выбит", lv_wbuy: "кит купил", lv_wsell: "кит продал",
+    lv_wait: "Ждём первые ликвидации… обычно они идут каждые несколько секунд.",
+    lv_note: "Считается с момента, как ты открыл вкладку. Binance присылает крупнейшую ликвидацию по монете раз в секунду, поэтому реальные суммы ещё больше. 🐋 — сделки от $1M по BTC и ETH.",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -143,6 +147,10 @@ const I18N = {
     dc_eq: "Balanced today: no clear magnet", dc_from: "this morning price was {p}", dc_open: "result at 20:00", dc_hit: "came true",
     dc_miss: "did not come true", dc_none: "no call", dc_score: "came true {h} of {n}", dc_more: "Liquidation map →",
     dc_first: "The first call comes tomorrow at 08:00, the result in the evening at 20:00.",
+    lv_title: "Live liquidations · Binance", lv_since: "last {m} min", lv_longs: "Longs wiped", lv_shorts: "Shorts wiped",
+    lv_long: "long wiped", lv_short: "short wiped", lv_wbuy: "whale bought", lv_wsell: "whale sold",
+    lv_wait: "Waiting for the first liquidations… they usually come every few seconds.",
+    lv_note: "Counted since you opened this tab. Binance sends the largest liquidation per coin once a second, so real totals are even bigger. 🐋 = trades of $1M+ in BTC and ETH.",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -2266,6 +2274,7 @@ function lqHeat(rows, lo, hi, nb) {
 }
 
 function renderLiq() {
+  liveOpen(); liveRender(true);
   if (!S.lqCoin || !S.bySym[S.lqCoin]) S.lqCoin = S.bySym.BTCUSDT ? "BTCUSDT" : S.data.symbols[0].symbol;
   if (!LQ_WIN[S.lqWin]) S.lqWin = "24h";
   $("lq-title").textContent = t("lq_title");
@@ -2484,6 +2493,57 @@ async function dailyCall() {
     <a class="dcl" href="#liq">${esc(t("dc_more"))}</a></div>`;
 }
 
+/* ---------- Live liquidations + whale trades (Binance USDS-M public stream, /market route) ---------- */
+const LW = { ws: null, t0: 0, L: 0, Ln: 0, Sh: 0, Shn: 0, rows: [], dirty: true, tick: 0, retry: 0 };
+function liveOpen() {
+  if (LW.ws && LW.ws.readyState <= 1) return;
+  if (!LW.t0) LW.t0 = Date.now();
+  try {
+    const w = new WebSocket("wss://fstream.binance.com/market/stream?streams=!forceOrder@arr/btcusdt@aggTrade/ethusdt@aggTrade");
+    LW.ws = w;
+    w.onmessage = (e) => {
+      let m; try { m = JSON.parse(e.data); } catch (x) { return; }
+      const d = m.data || {};
+      if (m.stream && m.stream.indexOf("forceOrder") >= 0 && d.o) {
+        const o = d.o, v = +o.ap * +o.z, longGone = o.S === "SELL";
+        if (!(v > 0)) return;
+        if (longGone) { LW.L += v; LW.Ln++; } else { LW.Sh += v; LW.Shn++; }
+        if (v >= 5000) LW.rows.unshift({ k: "liq", s: o.s.replace(/USDT$|_PERP$|USD$/, ""), long: longGone, v, t: o.T || Date.now() });
+      } else if (d.e === "aggTrade") {
+        const v = +d.p * +d.q;
+        if (v >= 1e6) LW.rows.unshift({ k: "whale", s: d.s.replace("USDT", ""), buy: !d.m, v, t: d.T || Date.now() });
+      } else return;
+      LW.rows.length = Math.min(LW.rows.length, 14);
+      LW.dirty = true;
+    };
+    w.onclose = () => { LW.ws = null; if (S.tab === "liq" && LW.retry < 5) { LW.retry++; setTimeout(liveOpen, 3000); } };
+  } catch (e) { LW.ws = null; }
+  if (!LW.tick) LW.tick = setInterval(liveRender, 600);
+}
+function liveClose() {
+  if (LW.ws) { const w = LW.ws; LW.ws = null; LW.retry = 9; try { w.close(); } catch (e) { /* */ } }
+  if (LW.tick) { clearInterval(LW.tick); LW.tick = 0; }
+}
+function liveRender(force) {
+  const box = $("lq-live");
+  if (!box || (!LW.dirty && !force && box.dataset.on)) { if (box) { const tm = box.querySelector(".lvt"); if (tm) tm.textContent = liveAgo(); } return; }
+  LW.dirty = false;
+  const money = (v) => "$" + (v >= 1e6 ? (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? (v / 1e3).toFixed(1) + "K" : Math.round(v));
+  const tot = LW.L + LW.Sh, lp = tot ? Math.round((LW.L / tot) * 100) : 50;
+  const hm = (t) => { const d = new Date(t); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0") + ":" + String(d.getSeconds()).padStart(2, "0"); };
+  const rows = LW.rows.map((r, i) => r.k === "whale"
+    ? `<div class="lvr whale ${r.buy ? "up" : "dn"}${i === 0 ? " new" : ""}"><span class="lvtm">${hm(r.t)}</span><b>🐋 ${esc(r.s)}</b><span>${esc(t(r.buy ? "lv_wbuy" : "lv_wsell"))}</span><b class="lvv">${money(r.v)}</b></div>`
+    : `<div class="lvr ${r.long ? "dn" : "up"}${r.v >= 1e5 ? " big" : ""}${i === 0 ? " new" : ""}"><span class="lvtm">${hm(r.t)}</span><b>${r.v >= 1e5 ? "💥 " : ""}${esc(r.s)}</b><span>${esc(t(r.long ? "lv_long" : "lv_short"))}</span><b class="lvv">${money(r.v)}</b></div>`).join("");
+  box.innerHTML = `<div class="lvh"><span class="lvdot"></span><b>${esc(t("lv_title"))}</b><span class="lvt">${liveAgo()}</span></div>
+    <div class="lvsum"><div class="dn"><span>${esc(t("lv_longs"))}</span><b>${money(LW.L)}</b><i>${LW.Ln}</i></div>
+      <div class="up"><span>${esc(t("lv_shorts"))}</span><b>${money(LW.Sh)}</b><i>${LW.Shn}</i></div></div>
+    <div class="lvbar"><i style="width:${lp}%"></i></div>
+    <div class="lvlist">${rows || `<p class="accnote muted">${esc(t("lv_wait"))}</p>`}</div>
+    <p class="lvnote">${esc(t("lv_note"))}</p>`;
+  box.dataset.on = "1";
+}
+function liveAgo() { const m = Math.floor((Date.now() - LW.t0) / 60000); return t("lv_since", { m: m < 1 ? "<1" : m }); }
+
 const hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)).join(",");
 
 function destroyCharts() {
@@ -2505,6 +2565,7 @@ function show(tab) {
   if (tab !== "overview") closeBubbles();
   if (tab === "waves" && S.tab !== "waves") track("waves");
   if (tab === "liq" && S.tab !== "liq") { track("liq"); S.lqKey = null; }
+  if (tab !== "liq") liveClose(); else LW.retry = 0;
   S.tab = tab;
   document.querySelectorAll(".tab").forEach((el) => { el.hidden = el.id !== "tab-" + tab; });
   document.querySelectorAll(".tabbar button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
