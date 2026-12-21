@@ -1298,7 +1298,7 @@ const sgMatch = (f, x) => f === "all" || (f === "open" ? sgOpen(x) : f === "clos
  *  drawn as 3D neon ribbons over a glowing grid (canvas, see curve3D). */
 function curveCard(cv) {
   if (!cv || !cv.days || cv.days.length < 2) return "";
-  const keys = [["all", "#5dff3a"], ["breakout", "#ff4ff5"], ["wave", "#2ee9ff"]];
+  const keys = [["all", "#c9a7ff"], ["breakout", "#ff3fb4"], ["wave", "#3fa9ff"]];
   const last = cv.days[cv.days.length - 1], lab = (k) => (k === "all" ? t("cv_all") : t("sg_" + k));
   const legend = keys.map(([k, c]) => `<button type="button" class="cvk${(S.cvKey || "all") === k ? " on" : ""}" data-cv="${k}" style="--c:${c}"><i></i>${esc(lab(k))} ${N(sgn(last[k], 1) + "R")}</button>`).join("");
   const per = cv.usd_per_1m == null ? "—" : (cv.usd_per_1m >= 0 ? "+" : "−") + "$" + Math.abs(cv.usd_per_1m).toFixed(0);
@@ -1308,141 +1308,92 @@ function curveCard(cv) {
     <div class="cvleg">${esc(t("cv_dd"))}: ${N(sgn(cv.max_dd_r, 1) + "R")} &nbsp; ${esc(t("cv_1m"))}: ${N(per)}</div></div>`;
 }
 
-const CV3 = { raf: 0, key: "", t0: 0, drag: 0 };
-/** 3D neon equity curve: three extruded ribbons (wave at the back, breakout, all in front) over a synthwave grid;
- *  draws in once per data update, then sways slowly; drag sideways to turn it. Stops when hidden or off screen. */
+const CV3 = { raf: 0, key: "", t0: 0 };
+/** Equity curve, "cinematic neon": the chosen series as a glowing gradient line in perspective over a neon floor, the
+ *  other two as thin lines, bokeh lights and sparks; draws in once per data update. Drawn at 760x560 and scaled. */
 function curve3D(cv) {
   cancelAnimationFrame(CV3.raf);
   const el = $("cv3d");
   if (!el || !cv || !cv.days || cv.days.length < 2) return;
-  const d = cv.days, n = d.length;
-  const COL = { all: "#5dff3a", breakout: "#ff4ff5", wave: "#2ee9ff" }, sk = COL[S.cvKey] ? S.cvKey : "all", c = COL[sk];
-  const vals = d.map((x) => x[sk]).concat([0]);
-  const lo = Math.min(...vals), hi = Math.max(...vals), sp = hi - lo || 1, mid = (hi + lo) / 2;
-  const key = sk + ":" + d.length + ":" + d[n - 1].d + ":" + d[n - 1][sk];
+  const COLS = { all: null, breakout: "#ff3fb4", wave: "#3fa9ff" };
+  const sk = COLS[S.cvKey] !== undefined ? S.cvKey : "all";
+  const days = cv.days, n0 = days.length;
+  const key = sk + ":" + n0 + ":" + days[n0 - 1].d + ":" + days[n0 - 1][sk];
   if (CV3.key !== key) { CV3.key = key; CV3.t0 = performance.now(); }
   const box = el.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
-  const W = box.clientWidth || 320, H = Math.round(Math.min(300, Math.max(210, W * 0.66)));
-  el.width = W * dpr; el.height = H * dpr; el.style.height = H + "px";
+  const BW = box.clientWidth || 340, W = 760, H = 560, sc = BW / W;
+  el.width = Math.round(BW * dpr); el.height = Math.round(H * sc * dpr); el.style.height = Math.round(H * sc) + "px";
   const g = el.getContext("2d");
-  const X = (i) => -1.3 + (2.6 * i) / (n - 1), Yv = (v) => ((v - mid) / sp) * 1.25;
-  const y0 = Yv(0), floor = Yv(lo) - 0.15, ZF = 0.18, ZB = -0.18, GREEN = "#39ff88", RED = "#ff2d6f";
-  let yaw = 0, pitch = 0.42;
-  const P = (x, y, z) => {                                    // world -> screen (rotate yaw, pitch, perspective)
-    const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), spp = Math.sin(pitch);
-    const x1 = x * cy + z * sy, z1 = -x * sy + z * cy;
-    const y1 = y * cp - z1 * spp, z2 = y * spp + z1 * cp + 4.2;
-    const f = (W * 1.32) / z2;
-    return [W / 2 + x1 * f, H * 0.5 - y1 * f + 6, z2];
-  };
-  const rgba = (h, a) => `rgba(${hexRgb(h)},${a})`;
-  let down = null;
-  el.onpointerdown = (e) => { down = [e.clientX, CV3.drag]; el.setPointerCapture(e.pointerId); };
-  el.onpointermove = (e) => { if (down) CV3.drag = Math.max(-0.9, Math.min(0.9, down[1] + (e.clientX - down[0]) / 180)); };
-  el.onpointerup = el.onpointercancel = () => { down = null; };
+  const smooth = (raw, N = 200) => { const o = []; for (let k = 0; k < N; k++) { const t = (k / (N - 1)) * (n0 - 1), i = Math.floor(t), u = t - i;
+    const p0 = raw[Math.max(0, i - 1)], p1 = raw[i], p2 = raw[Math.min(n0 - 1, i + 1)], p3 = raw[Math.min(n0 - 1, i + 2)];
+    o.push(0.5 * (2 * p1 + (-p0 + p2) * u + (2 * p0 - 5 * p1 + 4 * p2 - p3) * u * u + (-p0 + 3 * p1 - 3 * p2 + p3) * u * u * u)); } return o; };
+  const raw = { all: days.map((d) => d.all), breakout: days.map((d) => d.breakout), wave: days.map((d) => d.wave) };
+  const sm = { all: smooth(raw.all), breakout: smooth(raw.breakout), wave: smooth(raw.wave) }, N = 200;
+  const allv = [...raw.all, ...raw.breakout, ...raw.wave, 0], lo = Math.min(...allv), hi = Math.max(...allv);
+  const X = (i) => -1.3 + (3.05 * i) / (N - 1), Y = (v) => -0.55 + (1.35 * (v - lo)) / (hi - lo || 1), FL = -0.78;
+  const yaw = -0.55, pitch = 0.12, dist = 3.4, fov = 2.3, cx = 0.43, cy = 0.57;
+  const P = (x, y, z) => { const cs = Math.cos(yaw), sn = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
+    const x1 = x * cs + z * sn, z1 = -x * sn + z * cs, y1 = y * cp - z1 * sp, z2 = y * sp + z1 * cp + dist, f = (W * fov) / z2 / 2.2;
+    return [W * cx + x1 * f, H * cy - y1 * f, z2, f]; };
+  const poly = (ps) => { g.beginPath(); ps.forEach((p, i) => (i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]))); };
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const bokeh = Array.from({ length: 34 }, () => [rnd() * W, rnd() * H, 4 + rnd() * 16, rnd() < 0.5 ? "255,60,200" : "80,170,255", 0.12 + rnd() * 0.25]);
+  const sparks = Array.from({ length: 140 }, () => [Math.floor(rnd() * N), (rnd() - 0.5) * 40, (rnd() - 0.7) * 60, rnd() < 0.5 ? "255,120,220" : "120,220,255", rnd() * 1.8 + 0.3, rnd() * 6.28]);
+  const fmt = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "R";
+  const last = raw[sk][n0 - 1];
+  const lab = sk === "all" ? t("cv_all") : t("sg_" + sk);
+  function frame(now) {
+    const prog = Math.min(1, (now - CV3.t0) / 1400), ease = 1 - Math.pow(1 - prog, 3), m = Math.max(2, Math.round(ease * N));
+    g.setTransform(dpr * sc, 0, 0, dpr * sc, 0, 0);
+    let bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#05031a"); bg.addColorStop(0.6, "#0d0630"); bg.addColorStop(1, "#1a0838");
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    for (const [x, y, r, col] of [[W * 0.78, H * 0.25, W * 0.6, "80,120,255"], [W * 0.15, H * 0.9, W * 0.6, "255,40,170"]]) {
+      const rg = g.createRadialGradient(x, y, 10, x, y, r); rg.addColorStop(0, `rgba(${col},.27)`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.fillRect(0, 0, W, H); }
+    for (const [x, y, r, col, a] of bokeh) { const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, `rgba(${col},${a})`); rg.addColorStop(1, `rgba(${col},0)`); g.fillStyle = rg; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+    g.lineWidth = 1;
+    for (let k = 0; k <= 22; k++) { const z = -2 + (4.5 * k) / 22, a = P(-3.5, FL, z), b = P(3.5, FL, z), gr = g.createLinearGradient(a[0], 0, b[0], 0);
+      gr.addColorStop(0, "rgba(255,60,200,.35)"); gr.addColorStop(1, "rgba(80,170,255,.35)"); g.strokeStyle = gr; g.globalAlpha = 0.25 + (0.5 * k) / 22; poly([a, b]); g.stroke(); }
+    g.globalAlpha = 1; g.strokeStyle = "rgba(140,120,255,.22)";
+    for (let k = 0; k <= 30; k++) { const x = -3.5 + (7 * k) / 30; poly([P(x, FL, -2), P(x, FL, 2.5)]); g.stroke(); }
+    g.fillStyle = "rgba(120,200,255,.75)";
+    for (let i = Math.max(1, Math.round(n0 / 6)); i < n0; i += Math.max(1, Math.round(n0 / 6))) { const k = Math.round((i / (n0 - 1)) * (N - 1)), p = P(X(k), FL, 0.25);
+      g.font = `700 ${Math.max(9, Math.min(15, p[3] * 0.055))}px ui-monospace, Menlo, monospace`; g.fillText(days[i].d.slice(8, 10) + "." + days[i].d.slice(5, 7), p[0] - 16, p[1] + 12); }
+    const ps = sm[sk].map((v, i) => P(X(i), Y(v), 0)).slice(0, m);
+    for (let i = 0; i < n0; i++) { const k = Math.round((i / (n0 - 1)) * (N - 1)); if (k >= m) break;
+      const a = ps[k], b = P(X(k), FL, 0), gr = g.createLinearGradient(0, a[1], 0, b[1]); gr.addColorStop(0, "rgba(120,200,255,.35)"); gr.addColorStop(1, "rgba(120,200,255,0)");
+      g.strokeStyle = gr; poly([a, b]); g.stroke(); }
+    g.setLineDash([4, 6]); g.strokeStyle = "rgba(255,255,255,.35)"; poly([P(-1.4, Y(0), 0), P(1.8, Y(0), 0)]); g.stroke(); g.setLineDash([]);
+    for (const k2 of ["all", "breakout", "wave"]) { if (k2 === sk) continue;
+      const col = COLS[k2] || "#c8b8ff"; g.save(); g.globalAlpha = 0.5; g.strokeStyle = col; g.lineWidth = 1.4; g.shadowColor = col; g.shadowBlur = 10;
+      poly(sm[k2].map((v, i) => P(X(i), Y(v), 0)).slice(0, m)); g.stroke(); g.restore(); }
+    const area = [...ps, P(X(m - 1), FL, 0), P(X(0), FL, 0)], ag = g.createLinearGradient(0, P(0, Y(hi), 0)[1], 0, P(0, FL, 0)[1]);
+    ag.addColorStop(0, "rgba(120,140,255,.32)"); ag.addColorStop(1, "rgba(255,60,200,0)"); g.fillStyle = ag; poly(area); g.closePath(); g.fill();
+    const full = sm[sk].map((v, i) => P(X(i), Y(v), 0)), lg = g.createLinearGradient(full[0][0], 0, full[N - 1][0], 0);
+    if (sk === "all") { lg.addColorStop(0, "#ff8a3d"); lg.addColorStop(0.35, "#ff2fa0"); lg.addColorStop(0.65, "#8b5cff"); lg.addColorStop(1, "#22e3ff"); }
+    else { lg.addColorStop(0, "#ffffff"); lg.addColorStop(1, COLS[sk]); }
+    for (const [w, a, b] of [[18, 0.12, 40], [9, 0.35, 24], [4.5, 1, 12]]) { g.save(); g.globalAlpha = a; g.strokeStyle = lg; g.lineWidth = w; g.lineJoin = "round"; g.lineCap = "round";
+      g.shadowColor = sk === "all" ? "#ff4fd8" : COLS[sk]; g.shadowBlur = b; poly(ps); g.stroke(); g.restore(); }
+    g.strokeStyle = "rgba(255,255,255,.95)"; g.lineWidth = 1.6; poly(ps); g.stroke();
+    g.fillStyle = "#fff"; g.shadowColor = "#6fd8ff"; g.shadowBlur = 10;
+    for (let i = 0; i < n0; i++) { const k = Math.round((i / (n0 - 1)) * (N - 1)); if (k >= m) break; const p = ps[k]; g.beginPath(); g.arc(p[0], p[1], Math.max(1.4, p[3] * 0.008), 0, 7); g.fill(); }
+    g.shadowBlur = 0;
+    for (const [k, dx, dy, col, r, ph] of sparks) { if (k >= m) continue; const p = ps[k], tw = 0.35 + 0.65 * Math.abs(Math.sin(now / 700 + ph));
+      g.fillStyle = `rgba(${col},${tw})`; g.beginPath(); g.arc(p[0] + dx, p[1] + dy - (now / 60 + ph * 40) % 30, r, 0, 7); g.fill(); }
+    const e = ps[ps.length - 1], pulse = 50 + Math.sin(now / 400) * 10, eg = g.createRadialGradient(e[0], e[1], 0, e[0], e[1], pulse);
+    eg.addColorStop(0, "rgba(34,227,255,.8)"); eg.addColorStop(1, "rgba(34,227,255,0)"); g.fillStyle = eg; g.beginPath(); g.arc(e[0], e[1], pulse, 0, 7); g.fill();
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(e[0], e[1], 6, 0, 7); g.fill();
+    if (prog === 1) { g.font = "900 24px -apple-system, Helvetica, sans-serif"; const s = fmt(last); g.fillStyle = "#fff"; g.shadowColor = "#22e3ff"; g.shadowBlur = 16;
+      g.fillText(s, e[0] - g.measureText(s).width - 12, e[1] - 18); g.shadowBlur = 0; }
+    g.font = "900 46px -apple-system, Helvetica, sans-serif"; const hg = g.createLinearGradient(24, 0, 280, 0);
+    hg.addColorStop(0, "#ff8a3d"); hg.addColorStop(0.5, "#ff2fa0"); hg.addColorStop(1, "#22e3ff"); g.fillStyle = hg; g.shadowColor = "#ff2fa0"; g.shadowBlur = 20;
+    g.fillText(fmt(last), 24, 62); g.shadowBlur = 0;
+    g.font = "600 15px -apple-system, Helvetica, sans-serif"; g.fillStyle = "rgba(220,225,255,.8)";
+    g.fillText(`${lab} · ${days[0].d.slice(8, 10)}.${days[0].d.slice(5, 7)} → ${days[n0 - 1].d.slice(8, 10)}.${days[n0 - 1].d.slice(5, 7)} · paper`, 24, 88);
+  }
   let vis = true;
   if (window.IntersectionObserver) new IntersectionObserver((es) => { vis = es[0].isIntersecting; if (vis) loop(); }).observe(el);
-
-  function frame(now) {
-    const age = (now - CV3.t0) / 1000, prog = Math.min(1, age / 1.6), ease = 1 - Math.pow(1 - prog, 3);
-    yaw = Math.sin(now / 4200) * 0.28 + CV3.drag - 0.12; pitch = 0.4 + Math.sin(now / 5300) * 0.05;
-    g.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const bg = g.createLinearGradient(0, 0, 0, H);
-    bg.addColorStop(0, "#070b1d"); bg.addColorStop(0.6, "#0d0a26"); bg.addColorStop(1, "#1a0830");
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
-    g.globalCompositeOperation = "lighter";
-    // floor grid (synthwave), scrolling slowly toward the viewer
-    const off = (now / 2600) % 0.25;
-    g.lineWidth = 1;
-    for (let k = 0; k <= 12; k++) {
-      const z = -1.4 + k * 0.25 + off; if (z > 1.6) continue;
-      const a = P(-1.6, floor, z), b = P(1.6, floor, z), fade = 0.05 + 0.16 * (k / 12);
-      g.strokeStyle = `rgba(180,80,255,${fade})`; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
-    }
-    for (let k = 0; k <= 16; k++) {
-      const x = -1.6 + k * 0.2, a = P(x, floor, -1.4), b = P(x, floor, 1.6);
-      g.strokeStyle = "rgba(120,90,255,0.13)"; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke();
-    }
-    let a, b;
-    const m = Math.max(1, ease * (n - 1)), mi = Math.floor(m), fr = m - mi;
-    const p = [];                                              // drawn-in part (fractional last point)
-    for (let i = 0; i <= mi && i < n; i++) p.push([X(i), Yv(d[i][sk])]);
-    if (fr > 0 && mi + 1 < n) p.push([X(mi) + (X(mi + 1) - X(mi)) * fr, Yv(d[mi][sk] + (d[mi + 1][sk] - d[mi][sk]) * fr)]);
-    // zero plane: a thin glowing glass sheet through the whole depth
-    const zq = [P(-1.38, y0, -0.9), P(1.38, y0, -0.9), P(1.38, y0, 0.9), P(-1.38, y0, 0.9)];
-    g.fillStyle = "rgba(150,120,255,0.07)"; g.beginPath(); zq.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(200,180,255,0.35)"; g.lineWidth = 1; g.stroke();
-    // walls from zero to the curve, split at zero: green above, red below; back wall first, then front
-    const seg = (z, alpha) => {
-      for (let i = 0; i + 1 < p.length; i++) {
-        let [x1, v1] = p[i], [x2, v2] = p[i + 1];
-        const parts = (v1 - y0) * (v2 - y0) < 0 ? (() => { const xc = x1 + ((y0 - v1) / (v2 - v1)) * (x2 - x1); return [[x1, v1, xc, y0], [xc, y0, x2, v2]]; })() : [[x1, v1, x2, v2]];
-        for (const [ax, ay, bx, by] of parts) {
-          const up = ay + by > 2 * y0, q = [P(ax, ay, z), P(bx, by, z), P(bx, y0, z), P(ax, y0, z)];
-          g.fillStyle = rgba(up ? GREEN : RED, alpha); g.beginPath(); q.forEach((r, j) => (j ? g.lineTo(r[0], r[1]) : g.moveTo(r[0], r[1]))); g.closePath(); g.fill();
-        }
-      }
-    };
-    seg(ZB, 0.1);
-    // day pillars: thin neon drops from the floor
-    for (let i = 0; i < p.length; i += 1) {
-      const a1 = P(p[i][0], floor, 0), b1 = P(p[i][0], p[i][1], 0);
-      g.strokeStyle = rgba(c, 0.08); g.beginPath(); g.moveTo(a1[0], a1[1]); g.lineTo(b1[0], b1[1]); g.stroke();
-    }
-    // ribbon top surface between back and front edge
-    const back = p.map(([x, y]) => P(x, y, ZB)), front = p.map(([x, y]) => P(x, y, ZF));
-    g.fillStyle = rgba(c, 0.22); g.beginPath();
-    back.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])));
-    for (let i = front.length - 1; i >= 0; i--) g.lineTo(front[i][0], front[i][1]);
-    g.closePath(); g.fill();
-    g.shadowColor = c; g.shadowBlur = 6; g.strokeStyle = rgba(c, 0.5); g.lineWidth = 1.2;
-    g.beginPath(); back.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
-    seg(ZF, 0.2);
-    // neon front edge: wide glow, colour, white core
-    for (const [lw, st, blur] of [[9, rgba(c, 0.22), 22], [3.2, rgba(c, 0.95), 10], [1.2, "rgba(255,255,255,0.95)", 0]]) {
-      g.shadowColor = c; g.shadowBlur = blur; g.lineWidth = lw; g.strokeStyle = st; g.lineJoin = "round";
-      g.beginPath(); front.forEach((q, i) => (i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]))); g.stroke();
-    }
-    g.shadowBlur = 0;
-    const dot = (q, col, r) => { g.shadowColor = col; g.shadowBlur = 16; g.fillStyle = "#fff"; g.beginPath(); g.arc(q[0], q[1], r, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0; };
-    const h = front[front.length - 1];
-    dot(h, c, 3.5 + Math.sin(now / 260) * 1.3);
-    g.globalCompositeOperation = "source-over";
-    if (prog === 1) {                                          // last value, best and worst day
-      const lbl = (i, txt, col, dy) => {
-        const q = P(X(i), Yv(d[i][sk]), ZF);
-        g.font = "800 12px ui-monospace, SFMono-Regular, Menlo, monospace";
-        const w = g.measureText(txt).width, x = Math.max(4, Math.min(W - w - 4, q[0] - w / 2));
-        g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.fillText(txt, x, Math.max(14, Math.min(H - 22, q[1] + dy))); g.shadowBlur = 0;
-      };
-      const r = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "R";
-      let iMax = 0, iMin = 0; d.forEach((x, i) => { if (x[sk] > d[iMax][sk]) iMax = i; if (x[sk] < d[iMin][sk]) iMin = i; });
-      if (iMax !== n - 1) lbl(iMax, "max " + r(d[iMax][sk]), GREEN, -12);
-      if (iMin !== n - 1) lbl(iMin, "min " + r(d[iMin][sk]), RED, 20);
-      g.font = "900 15px ui-monospace, SFMono-Regular, Menlo, monospace";
-      const s2 = r(d[n - 1][sk]), w2 = g.measureText(s2).width;
-      g.fillStyle = "#fff"; g.shadowColor = c; g.shadowBlur = 14;
-      g.fillText(s2, Math.min(W - w2 - 6, h[0] - w2 / 2), Math.max(16, h[1] - 12)); g.shadowBlur = 0;
-    }
-    g.globalCompositeOperation = "source-over";
-    // first and last day under the front ribbon
-    g.font = "600 10px ui-monospace, SFMono-Regular, Menlo, monospace"; g.fillStyle = "rgba(200,210,255,0.6)";
-    const dl = (s) => s.slice(8, 10) + "." + s.slice(5, 7);
-    a = P(X(0), floor, 0.6); b = P(X(n - 1), floor, 0.6);
-    g.fillText(dl(d[0].d), a[0] - 4, Math.min(H - 4, a[1] + 14));
-    g.fillText(dl(d[n - 1].d), Math.min(W - 34, b[0] - 20), Math.min(H - 4, b[1] + 14));
-  }
-  function loop() {
-    cancelAnimationFrame(CV3.raf);
-    const step = (now) => {
-      if (!el.isConnected) return;
-      frame(now);
-      if (vis && !document.hidden) CV3.raf = requestAnimationFrame(step);
-    };
-    CV3.raf = requestAnimationFrame(step);
-  }
-  frame(performance.now());
-  loop();
+  function loop() { cancelAnimationFrame(CV3.raf); const step = (now) => { if (!el.isConnected) return; frame(now); if (vis && !document.hidden) CV3.raf = requestAnimationFrame(step); }; CV3.raf = requestAnimationFrame(step); }
+  frame(performance.now()); loop();
 }
 
 function renderSignals() {

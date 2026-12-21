@@ -672,7 +672,7 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .cvcard { padding: 12px 14px; margin: 0 0 10px; }
 .cv3d { margin: 8px -6px 6px; border-radius: 14px; overflow: hidden; background: #070b1d;
   box-shadow: 0 0 0 1px rgba(140,90,255,0.35), 0 0 22px rgba(34,232,255,0.18), inset 0 0 30px rgba(180,60,255,0.18); }
-.cv3d canvas { display: block; width: 100%; touch-action: pan-y; cursor: grab; }
+.cv3d canvas { display: block; width: 100%; }
 .cvkeys { display: flex; gap: 5px; margin-top: 8px; }
 .cvk { color: #fff; font: inherit; font-size: 12.5px; font-weight: 800; white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex: 1 1 0; min-width: 0;
   padding: 7px 4px; border-radius: 999px; background: #0b0f24; border: 1.5px solid color-mix(in srgb, var(--c) 55%, transparent); }
