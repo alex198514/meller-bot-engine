@@ -13,6 +13,7 @@ Every watch run (hourly) this script:
 It changes no strategy, places no orders and sends no pushes. Usage: python3 -u magnet.py
 """
 
+import calendar
 import json
 import os
 import time
@@ -25,6 +26,8 @@ NB = 90                                                 # price bins, as in the 
 HOUR = 3600 * 1000
 HORIZON = 24 * HOUR
 LOG = "paper/magnet_log.json"
+DAILY = "paper/daily_call.json"     # "call of the day": BTC, made at the first run after 07:00 UTC, judged at 19:00 UTC
+DAY_OPEN_H, DAY_CLOSE_H = 7, 19
 OUT = "site/magnet.json"
 START = "2026-12-21"
 
@@ -135,6 +138,43 @@ def main():
     with open(LOG, "w") as f:
         json.dump(log, f, separators=(",", ":"))
 
+    # 3b. call of the day (BTC): one call each morning, judged the same evening
+    daily = []
+    if os.path.exists(DAILY):
+        with open(DAILY) as f:
+            daily = json.load(f)
+    today = time.strftime("%Y-%m-%d", time.gmtime(now / 1000))
+    hour = time.gmtime(now / 1000).tm_hour
+    if DAY_OPEN_H <= hour < DAY_CLOSE_H and not any(d["date"] == today for d in daily):
+        try:
+            rows = klines("BTCUSDT", "15m", 97)[:-1]
+            c = call(rows)
+            if c:
+                daily.append({"date": today, "t": now, "dir": c[0], "price": round(c[1], 2), "target": round(c[2], 2), "status": "open"})
+            else:
+                daily.append({"date": today, "t": now, "dir": "eq", "price": round(rows[-1]["c"], 2), "status": "none"})
+            print(f"call of the day: {daily[-1]}")
+        except Exception as e:
+            print(f"call of the day skipped ({e})")
+    for d in daily:
+        if d["status"] != "open":
+            continue
+        close_ms = calendar.timegm(time.strptime(d["date"] + " %02d" % DAY_CLOSE_H, "%Y-%m-%d %H")) * 1000
+        if now < close_ms:
+            continue
+        try:
+            rows = [r for r in klines("BTCUSDT", "1h", 24, start=d["t"] - HOUR) if d["t"] - HOUR <= r["t"] < close_ms]
+            if d["t"] >= close_ms:
+                d["status"] = "none"
+            elif rows:
+                d["status"] = "hit" if touched(rows, d["target"], d["dir"] == "up") else "miss"
+                d["close"] = round(rows[-1]["c"], 2)
+        except Exception as e:
+            print(f"call of the day not judged yet ({e})")
+    daily = sorted(daily, key=lambda d: d["date"])[-400:]
+    with open(DAILY, "w") as f:
+        json.dump(daily, f, separators=(",", ":"))
+
     # 4. stats for the app
     done = [c for c in log if c["status"] in ("hit", "miss")]
     hits = sum(c["status"] == "hit" for c in done)
@@ -149,6 +189,8 @@ def main():
         "resolved": len(done), "hits": hits, "open": sum(c["status"] == "open" for c in log),
         "base_n": len(base), "base_hits": sum(bool(c["other_hit"]) for c in base),
         "coins": {k: {"hits": v[0], "n": v[1]} for k, v in sorted(by.items())},
+        "daily": daily[-14:][::-1],
+        "daily_hits": sum(d["status"] == "hit" for d in daily), "daily_n": sum(d["status"] in ("hit", "miss") for d in daily),
         "last": [{k: c.get(k) for k in ("sym", "t", "dir", "price", "target", "status")} for c in done[-12:]][::-1],
     }
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
