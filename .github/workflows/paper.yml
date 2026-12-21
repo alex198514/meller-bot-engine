@@ -122,6 +122,7 @@ jobs:
           git add paper/alerts.json
           if [ -f setups.json ]; then git add setups.json; fi
           if [ -f paper/magnet_log.json ]; then git add paper/magnet_log.json; fi
+          if [ -f paper/daily_call.json ]; then git add paper/daily_call.json; fi
           if git diff --cached --quiet; then
             echo "alerts.json, setups.json and magnet_log.json unchanged: nothing to commit"
             exit 0
