@@ -27,6 +27,10 @@ const I18N = {
     lv_long: "лонг выбит", lv_short: "шорт выбит", lv_wbuy: "кит купил", lv_wsell: "кит продал",
     lv_wait: "Ждём первые ликвидации… обычно они идут каждые несколько секунд.",
     lv_note: "Считается с момента, как ты открыл вкладку. Binance присылает крупнейшую ликвидацию по монете раз в секунду, поэтому реальные суммы ещё больше. 🐋 — сделки от $1M по BTC и ETH.",
+    gm_title: "Игра: обыграй бота", gm_q: "Где будет BTC сегодня в 20:00: выше или ниже, чем сейчас?", gm_up: "Выше", gm_dn: "Ниже",
+    gm_late: "На сегодня приём ставок закрыт в 20:00. Приходи завтра утром.", gm_wait: "Твой ответ: {d} от {p}. Итог в 20:00.",
+    gm_win: "Угадал! Было {p}, в 20:00 стало {c}.", gm_lose: "Не угадал. Было {p}, в 20:00 стало {c}.",
+    gm_you: "Ты", gm_bot: "Бот", gm_streak: "серия", gm_note: "Без денег, только счёт. Результаты хранятся на твоём телефоне.",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -151,6 +155,10 @@ const I18N = {
     lv_long: "long wiped", lv_short: "short wiped", lv_wbuy: "whale bought", lv_wsell: "whale sold",
     lv_wait: "Waiting for the first liquidations… they usually come every few seconds.",
     lv_note: "Counted since you opened this tab. Binance sends the largest liquidation per coin once a second, so real totals are even bigger. 🐋 = trades of $1M+ in BTC and ETH.",
+    gm_title: "Game: beat the bot", gm_q: "Where will BTC be today at 20:00 (Warsaw): higher or lower than now?", gm_up: "Higher", gm_dn: "Lower",
+    gm_late: "Today's round closed at 20:00. Come back tomorrow morning.", gm_wait: "Your call: {d} from {p}. Result at 20:00.",
+    gm_win: "You got it! It was {p}, at 20:00 it's {c}.", gm_lose: "Missed. It was {p}, at 20:00 it's {c}.",
+    gm_you: "You", gm_bot: "Bot", gm_streak: "streak", gm_note: "No money, just a score. Results are stored on your phone.",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -1405,7 +1413,7 @@ function curve3D(cv) {
 }
 
 function renderSignals() {
-  dailyCall();
+  dailyCall().then(gameCard);
   $("setups-title").textContent = t("setups_title");
   $("setups-explain").textContent = t("setups_explain");
   const su = SU(), rr = (v, d = 2) => (v == null ? "—" : sgn(v, d) + "R");
@@ -2508,7 +2516,7 @@ function liveOpen() {
         const o = d.o, v = +o.ap * +o.z, longGone = o.S === "SELL";
         if (!(v > 0)) return;
         if (longGone) { LW.L += v; LW.Ln++; } else { LW.Sh += v; LW.Shn++; }
-        if (v >= 5000) LW.rows.unshift({ k: "liq", s: o.s.replace(/USDT$|_PERP$|USD$/, ""), long: longGone, v, t: o.T || Date.now() });
+        if (v >= 1000) LW.rows.unshift({ k: "liq", s: o.s.replace(/USDT$|_PERP$|USD$/, ""), long: longGone, v, t: o.T || Date.now() });
       } else if (d.e === "aggTrade") {
         const v = +d.p * +d.q;
         if (v >= 1e6) LW.rows.unshift({ k: "whale", s: d.s.replace("USDT", ""), buy: !d.m, v, t: d.T || Date.now() });
@@ -2543,6 +2551,63 @@ function liveRender(force) {
   box.dataset.on = "1";
 }
 function liveAgo() { const m = Math.floor((Date.now() - LW.t0) / 60000); return t("lv_since", { m: m < 1 ? "<1" : m }); }
+
+/* ---------- Game: "beat the bot" — guess BTC up/down by 20:00 (19:00 UTC); stored on this device only ---------- */
+const GM = { busy: false };
+const gmLoad = () => { try { return JSON.parse(storeGet("meller_game") || "") || { hist: [] }; } catch (e) { return { hist: [] }; } };
+const gmSave = (g) => storeSet("meller_game", JSON.stringify(g));
+const gmToday = () => new Date().toISOString().slice(0, 10);
+const gmClose = (d) => Date.parse(d + "T19:00:00Z");
+async function gmPrice() {
+  for (const h of [S.host, "https://data-api.binance.vision", "https://api.binance.com"].filter(Boolean)) {
+    try { const r = await fetch(h + "/api/v3/ticker/price?symbol=BTCUSDT"); if (r.ok) return +(await r.json()).price; } catch (e) { /* next */ }
+  }
+  return null;
+}
+async function gmClosePrice(d) {      // close of the 18:00 UTC 1h candle = BTC at 19:00 UTC
+  for (const h of [S.host, "https://data-api.binance.vision", "https://api.binance.com"].filter(Boolean)) {
+    try { const r = await fetch(`${h}/api/v3/klines?symbol=BTCUSDT&interval=1h&startTime=${gmClose(d) - 3600000}&limit=1`); if (r.ok) { const k = await r.json(); if (k[0]) return +k[0][4]; } } catch (e) { /* next */ }
+  }
+  return null;
+}
+async function gmResolve(g) {
+  let ch = false;
+  for (const h of g.hist) {
+    if (h.res != null || Date.now() < gmClose(h.date) + 5 * 60000) continue;
+    const c = await gmClosePrice(h.date); if (!c) continue;
+    h.close = c; h.res = (c > h.price) === (h.dir === "up"); ch = true;
+  }
+  if (ch) gmSave(g);
+}
+async function gameCard() {
+  const box = $("sig-game"); if (!box) return;
+  const g = gmLoad();
+  if (!GM.busy) { GM.busy = true; await gmResolve(g); GM.busy = false; }
+  const today = gmToday(), mine = g.hist.find((h) => h.date === today), open = Date.now() < gmClose(today);
+  const daily = (LQ.acc && LQ.acc.d && LQ.acc.d.daily) || [];
+  const botRes = (h) => { const b = daily.find((x) => x.date === h.date); if (!b || b.dir === "eq" || h.close == null) return null; return (h.close > b.price) === (b.dir === "up"); };
+  const done = g.hist.filter((h) => h.res != null), you = done.filter((h) => h.res).length;
+  const vs = done.filter((h) => botRes(h) != null), bot = vs.filter((h) => botRes(h)).length;
+  let streak = 0; for (let i = done.length - 1; i >= 0 && done[i].res; i--) streak++;
+  const money = (v) => "$" + Math.round(v).toLocaleString("en-US");
+  let body;
+  if (!mine && open) body = `<p class="gmq">${esc(t("gm_q"))}</p><div class="gmb"><button type="button" data-gm="up">⬆ ${esc(t("gm_up"))}</button><button type="button" data-gm="dn">⬇ ${esc(t("gm_dn"))}</button></div>`;
+  else if (!mine) body = `<p class="gmq">${esc(t("gm_late"))}</p>`;
+  else if (mine.res == null) body = `<p class="gmq">${esc(t("gm_wait", { d: t(mine.dir === "up" ? "gm_up" : "gm_dn"), p: money(mine.price) }))}</p>`;
+  else body = `<p class="gmq">${mine.res ? "✅" : "❌"} ${esc(t(mine.res ? "gm_win" : "gm_lose", { p: money(mine.price), c: money(mine.close) }))}</p>`;
+  const dots = done.slice(-10).map((h) => `<i class="dd ${h.res ? "hit" : "miss"}"></i>`).join("");
+  box.innerHTML = `<div class="game"><div class="dct">🎮 ${esc(t("gm_title"))}</div>${body}
+    <div class="gms"><span>${esc(t("gm_you"))}: <b>${you}/${done.length}</b></span><span>${esc(t("gm_bot"))}: <b>${vs.length ? bot + "/" + vs.length : "—"}</b></span><span>🔥 ${esc(t("gm_streak"))}: <b>${streak}</b></span></div>
+    ${dots ? `<div class="dots">${dots}</div>` : ""}<p class="gmn">${esc(t("gm_note"))}</p></div>`;
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("button[data-gm]"); if (!b) return;
+  b.disabled = true;
+  const p = await gmPrice(), g = gmLoad(), today = gmToday();
+  if (!p || g.hist.some((h) => h.date === today) || Date.now() >= gmClose(today)) { gameCard(); return; }
+  g.hist.push({ date: today, dir: b.dataset.gm, price: p, t: Date.now() }); g.hist = g.hist.slice(-200); gmSave(g);
+  track("game"); gameCard();
+});
 
 const hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)).join(",");
 
