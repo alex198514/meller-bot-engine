@@ -19,6 +19,10 @@ const I18N = {
     lqa_base: "Для сравнения: скопление с другой стороны цена задела в {p} случаев.",
     lqa_coin: "{c}: {p} ({h} из {n}).", lqa_open: "Ждут проверки: {n}. Каждый час бот записывает новый прогноз по 6 монетам.",
     lqa_wait: "Проверка началась 21.12: бот каждый час записывает прогноз по 6 монетам и через 24 ч смотрит, дошла ли цена. Ждут проверки: {n}. Первые итоги появятся через сутки.",
+    dc_title: "Прогноз дня · BTC", dc_up: "Цена скорее потянется вверх, к {p} (+{pc}%)", dc_dn: "Цена скорее потянется вниз, к {p} ({pc}%)",
+    dc_eq: "Сегодня равновесие: явного магнита нет", dc_from: "утром цена была {p}", dc_open: "итог в 20:00", dc_hit: "сбылось",
+    dc_miss: "не сбылось", dc_none: "без прогноза", dc_score: "сбылось {h} из {n}", dc_more: "Карта ликвидаций →",
+    dc_first: "Первый прогноз появится завтра в 08:00, итог вечером в 20:00.",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -135,6 +139,10 @@ const I18N = {
     lqa_base: "For comparison: price touched the cluster on the other side in {p} of cases.",
     lqa_coin: "{c}: {p} ({h} of {n}).", lqa_open: "Waiting to be checked: {n}. Every hour the bot logs a new call for 6 coins.",
     lqa_wait: "Tracking started on Dec 21: every hour the bot logs a call for 6 coins and checks 24h later whether price got there. Waiting: {n}. First results in a day.",
+    dc_title: "Call of the day · BTC", dc_up: "Price is more likely pulled up to {p} (+{pc}%)", dc_dn: "Price is more likely pulled down to {p} ({pc}%)",
+    dc_eq: "Balanced today: no clear magnet", dc_from: "this morning price was {p}", dc_open: "result at 20:00", dc_hit: "came true",
+    dc_miss: "did not come true", dc_none: "no call", dc_score: "came true {h} of {n}", dc_more: "Liquidation map →",
+    dc_first: "The first call comes tomorrow at 08:00, the result in the evening at 20:00.",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -1438,6 +1446,7 @@ function curve3D(cv) {
 }
 
 function renderSignals() {
+  dailyCall();
   $("setups-title").textContent = t("setups_title");
   $("setups-explain").textContent = t("setups_explain");
   const su = SU(), rr = (v, d = 2) => (v == null ? "—" : sgn(v, d) + "R");
@@ -2497,6 +2506,31 @@ async function lqAcc(sym, key) {
   }
   box.innerHTML = `<div class="pk">${esc(t("lqa_title"))}</div>${body}`;
   box.hidden = false;
+}
+
+/** "Call of the day" card on the Signals tab: this morning's BTC magnet call (magnet.py) and how the last days went. */
+async function dailyCall() {
+  const box = $("sig-daily");
+  if (!box) return;
+  if (!LQ.acc || Date.now() - LQ.acc.at > 5 * 60 * 1000) {
+    try { const r = await fetch("magnet.json?" + Date.now()); LQ.acc = { at: Date.now(), d: r.ok ? await r.json() : null }; }
+    catch (e) { LQ.acc = { at: Date.now(), d: null }; }
+  }
+  const d = LQ.acc.d, list = d && d.daily;
+  if (!list || !list.length) {
+    box.innerHTML = `<div class="dcall"><div class="dct">${esc(t("dc_title"))}</div><p class="dcs">${esc(t("dc_first"))}</p></div>`;
+    return;
+  }
+  const x = list[0], money = (v) => "$" + Math.round(v).toLocaleString("en-US");
+  const head = x.dir === "eq" ? t("dc_eq") : t(x.dir === "up" ? "dc_up" : "dc_dn", { p: money(x.target), pc: ((x.target / x.price - 1) * 100).toFixed(1) });
+  const st = { open: ["⏳", t("dc_open")], hit: ["✅", t("dc_hit")], miss: ["❌", t("dc_miss")], none: ["⚖️", t("dc_none")] }[x.status] || ["", ""];
+  const dots = list.slice(0, 10).reverse().map((y) => `<i class="dd ${y.status}" title="${esc(y.date)}"></i>`).join("");
+  const score = d.daily_n ? t("dc_score", { h: d.daily_hits, n: d.daily_n }) : "";
+  box.innerHTML = `<div class="dcall ${x.dir}"><div class="dct">${esc(t("dc_title"))} · ${esc(x.date.slice(8, 10) + "." + x.date.slice(5, 7))}</div>
+    <div class="dch">${x.dir === "up" ? "🧲⬆" : x.dir === "dn" ? "🧲⬇" : "⚖️"} ${esc(head)}</div>
+    <div class="dcs">${esc(t("dc_from", { p: money(x.price) }))} · ${st[0]} ${esc(st[1])}</div>
+    <div class="dcf"><span class="dots">${dots}</span><span>${esc(score)}</span></div>
+    <a class="dcl" href="#liq">${esc(t("dc_more"))}</a></div>`;
 }
 
 const hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)).join(",");
