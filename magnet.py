@@ -1,0 +1,161 @@
+"""Liquidation-magnet check: does price really reach the cluster the app points to?
+
+Every watch run (hourly) this script:
+1. For each coin in COINS, rebuilds the same liquidation estimate as the app's "Liquidations" tab (24h window of
+   15m candles, the volume of each candle opened with x10/x25/x50/x100, levels price already crossed removed) and
+   finds the nearest big cluster above and below (at least half of that side's peak). The side whose cluster pulls
+   harder (size / distance, 1.3x more than the other side) is the call; "balanced" makes no call.
+2. Logs at most one call per coin per hour to paper/magnet_log.json, together with the cluster on the other side.
+3. Resolves calls older than 24h with 1h candles: hit = price touched the called cluster within 24h. As a baseline
+   it also checks whether the cluster on the other side was touched in the same 24h.
+4. Writes site/magnet.json (published with the app) with the hit rate, the baseline and the latest calls.
+
+It changes no strategy, places no orders and sends no pushes. Usage: python3 -u magnet.py
+"""
+
+import json
+import os
+import time
+
+from fetch_history import fetch_json
+
+COINS = ["BTCUSDT", "ETHUSDT", "SOLUSDT", "XRPUSDT", "BNBUSDT", "DOGEUSDT"]
+LEV = [(10, 0.3), (25, 0.3), (50, 0.25), (100, 0.15)]   # same leverage mix as the app (app.js LQ_LEV)
+NB = 90                                                 # price bins, as in the app
+HOUR = 3600 * 1000
+HORIZON = 24 * HOUR
+LOG = "paper/magnet_log.json"
+OUT = "site/magnet.json"
+START = "2026-12-21"
+
+
+def klines(sym, interval, limit, start=None):
+    q = f"/api/v3/klines?symbol={sym}&interval={interval}&limit={limit}" + (f"&startTime={start}" if start else "")
+    return [{"t": k[0], "h": float(k[2]), "l": float(k[3]), "c": float(k[4]), "v": float(k[7])} for k in fetch_json(q)]
+
+
+def call(rows):
+    """The app's magnet call on these candles: (dir, price, target, other) or None when balanced / no clusters."""
+    last = rows[-1]["c"]
+    pmin, pmax = min(r["l"] for r in rows), max(r["h"] for r in rows)
+    lo, hi = min(pmin, last * 0.955) * 0.995, max(pmax, last * 1.045) * 1.005
+    bw = (hi - lo) / NB
+    up, dn = [0.0] * NB, [0.0] * NB
+    n = len(rows)
+    suf_hi, suf_lo = [0.0] * n, [0.0] * n
+    mh, ml = float("-inf"), float("inf")
+    for i in range(n - 1, -1, -1):
+        suf_hi[i], suf_lo[i] = mh, ml
+        mh, ml = max(mh, rows[i]["h"]), min(ml, rows[i]["l"])
+    lh, ll = rows[-1]["h"], rows[-1]["l"]
+    for i, r in enumerate(rows):
+        p = (r["h"] + r["l"] + r["c"]) / 3
+        for lev, w in LEV:
+            ls, ss, v = p * (1 - 1 / lev + 0.004), p * (1 + 1 / lev - 0.004), r["v"] * w / 2
+            if ls < suf_lo[i] or i == n - 1:
+                b = int((ls - lo) // bw)
+                if 0 <= b < NB and ls < ll:
+                    dn[b] += v
+            if ss > suf_hi[i] or i == n - 1:
+                b = int((ss - lo) // bw)
+                if 0 <= b < NB and ss > lh:
+                    up[b] += v
+
+    def near(arr, above):
+        pk = max(arr)
+        if not pk:
+            return None
+        best = None
+        for i, v in enumerate(arr):
+            if v < pk * 0.5:
+                continue
+            p = lo + (i + 0.5) * bw
+            d = abs(p / last - 1)
+            if (p > last if above else p < last) and (best is None or d < best[1]):
+                best = (p, d, v)
+        return best
+
+    nu, nd = near(up, True), near(dn, False)
+    pull = lambda x: x[2] / max(x[1], 0.002) if x else 0.0
+    pu, pd = pull(nu), pull(nd)
+    if pu > pd * 1.3:
+        return "up", last, nu[0], nd[0] if nd else None
+    if pd > pu * 1.3:
+        return "dn", last, nd[0], nu[0] if nu else None
+    return None
+
+
+def touched(rows, price, up):
+    return any((r["h"] >= price) if up else (r["l"] <= price) for r in rows)
+
+
+def main():
+    now = int(time.time() * 1000)
+    log = []
+    if os.path.exists(LOG):
+        with open(LOG) as f:
+            log = json.load(f)
+
+    # 1-2. new calls (one per coin per hour)
+    for sym in COINS:
+        try:
+            rows = klines(sym, "15m", 97)[:-1]          # closed candles only
+            if len(rows) < 50:
+                continue
+            last_t = max((c["t"] for c in log if c["sym"] == sym), default=0)
+            if now - last_t < 55 * 60 * 1000:
+                continue
+            c = call(rows)
+            if not c:
+                continue
+            d, price, target, other = c
+            log.append({"sym": sym, "t": now, "dir": d, "price": round(price, 8), "target": round(target, 8),
+                        "other": round(other, 8) if other else None, "status": "open"})
+            print(f"{sym}: call {d} {price} -> {target}")
+        except Exception as e:
+            print(f"{sym}: skipped ({e})")
+
+    # 3. resolve calls whose 24h window has closed
+    for c in log:
+        if c["status"] != "open" or now - c["t"] < HORIZON + HOUR:
+            continue
+        try:
+            rows = [r for r in klines(c["sym"], "1h", 26, start=c["t"] - HOUR) if c["t"] - HOUR <= r["t"] < c["t"] + HORIZON]
+            if len(rows) < 24:
+                continue
+            up = c["dir"] == "up"
+            c["status"] = "hit" if touched(rows, c["target"], up) else "miss"
+            if c.get("other"):
+                c["other_hit"] = touched(rows, c["other"], not up)
+        except Exception as e:
+            print(f"{c['sym']}: not resolved yet ({e})")
+
+    log = log[-3000:]
+    os.makedirs(os.path.dirname(LOG), exist_ok=True)
+    with open(LOG, "w") as f:
+        json.dump(log, f, separators=(",", ":"))
+
+    # 4. stats for the app
+    done = [c for c in log if c["status"] in ("hit", "miss")]
+    hits = sum(c["status"] == "hit" for c in done)
+    base = [c for c in done if "other_hit" in c]
+    by = {}
+    for c in done:
+        s = by.setdefault(c["sym"].replace("USDT", ""), [0, 0])
+        s[0] += c["status"] == "hit"
+        s[1] += 1
+    out = {
+        "since": START, "updated": time.strftime("%Y-%m-%dT%H:%MZ", time.gmtime()),
+        "resolved": len(done), "hits": hits, "open": sum(c["status"] == "open" for c in log),
+        "base_n": len(base), "base_hits": sum(bool(c["other_hit"]) for c in base),
+        "coins": {k: {"hits": v[0], "n": v[1]} for k, v in sorted(by.items())},
+        "last": [{k: c.get(k) for k in ("sym", "t", "dir", "price", "target", "status")} for c in done[-12:]][::-1],
+    }
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w") as f:
+        json.dump(out, f, separators=(",", ":"))
+    print(f"magnet: {len(done)} resolved, {hits} hits, {out['open']} open")
+
+
+if __name__ == "__main__":
+    main()
