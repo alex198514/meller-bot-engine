@@ -8,6 +8,13 @@ const I18N = {
     lq_mag_go_dn: "Цена скорее потянется вниз, к {p} ({pc}): там ближе всего крупное скопление лонгов.",
     lq_mag_eq: "Равновесие: скопления сверху ({a}) и снизу ({b}) тянут одинаково, явного магнита нет.",
     lq_mag_none: "Крупных скоплений рядом нет.",
+    lqp_title: "Пульс фьючерсов (Binance)", lqp_fund: "Фандинг", lqp_fund_sub: "за 8 ч, плюс = лонги платят",
+    lqp_oi: "Открытый интерес", lqp_24h: "за 24 ч", lqp_ls: "Лонг / шорт", lqp_ls_sub: "доля всех аккаунтов",
+    lqp_top: "Крупные трейдеры", lqp_long: "в лонге", lqp_top_sub: "топ-аккаунты по позиции", lqp_taker: "Покупки / продажи",
+    lqp_buy: "за час больше покупали по рынку", lqp_sell: "за час больше продавали по рынку",
+    lqp_crowd_long: "Толпа в лонгах: {n}% аккаунтов. Когда все в одну сторону, ликвидации этой стороны случаются чаще.",
+    lqp_crowd_short: "Толпа в шортах: {n}% аккаунтов. Когда все в одну сторону, ликвидации этой стороны случаются чаще.",
+    lqp_crowd_mid: "Толпа поделилась примерно поровну, явного перекоса нет.",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -113,6 +120,13 @@ const I18N = {
     lq_mag_go_dn: "Price is more likely pulled down to {p} ({pc}): the nearest big cluster of longs is there.",
     lq_mag_eq: "Balanced: clusters above ({a}) and below ({b}) pull about equally, no clear magnet.",
     lq_mag_none: "No big clusters nearby.",
+    lqp_title: "Futures pulse (Binance)", lqp_fund: "Funding", lqp_fund_sub: "per 8h, plus = longs pay",
+    lqp_oi: "Open interest", lqp_24h: "in 24h", lqp_ls: "Long / short", lqp_ls_sub: "share of all accounts",
+    lqp_top: "Top traders", lqp_long: "long", lqp_top_sub: "top accounts by position", lqp_taker: "Buys / sells",
+    lqp_buy: "more market buying in the last hour", lqp_sell: "more market selling in the last hour",
+    lqp_crowd_long: "Crowd is long: {n}% of accounts. When everyone leans one way, that side gets liquidated more often.",
+    lqp_crowd_short: "Crowd is short: {n}% of accounts. When everyone leans one way, that side gets liquidated more often.",
+    lqp_crowd_mid: "The crowd is split roughly evenly, no clear lean.",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -2337,6 +2351,7 @@ async function drawLiq(key) {
       ? `<div class="lqmag eq">⚖️ ${esc(t("lq_mag_eq", { a: nU ? fmt(nU.p) : "—", b: nD ? fmt(nD.p) : "—" }))}</div>`
       : `<div class="lqmag ${dir}">${dir === "up" ? "🧲⬆" : "🧲⬇"} ${esc(t(dir === "up" ? "lq_mag_go_up" : "lq_mag_go_dn", { p: fmt(x.p), pc: pc(x.p) }))}</div>`;
   }
+  lqPulse(sym, key);
   $("lq-info").innerHTML = mag + `<div class="lqrow up"><span>${esc(t("lq_above"))}</span><b>${topUp ? fmt(topUp) + " · " + pc(topUp) : "—"}</b></div>
     <div class="lqrow dn"><span>${esc(t("lq_below"))}</span><b>${topDn ? fmt(topDn) + " · " + pc(topDn) : "—"}</b></div>`;
   const box = el.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2406,6 +2421,47 @@ async function drawLiq(key) {
   const step = (now) => { if (!el.isConnected || S.tab !== "liq" || S.lqKey !== key || document.hidden) return; frame(now); LQ.raf = requestAnimationFrame(step); };
   frame(performance.now());
   LQ.raf = requestAnimationFrame(step);
+}
+
+/** Futures pulse for the coin (Binance USDT-M public data): funding, open interest and its 24h change, crowd and top-trader
+ *  long share, taker buy/sell in the last hour. Hidden when the coin has no USDT perpetual. */
+async function lqPulse(sym, key) {
+  const box = $("lq-pulse");
+  const c = LQ.p && LQ.p[sym];
+  let d = c && Date.now() - c.at < 60 * 1000 ? c.d : null;
+  if (!d) {
+    const H = "https://fapi.binance.com", q = `symbol=${sym}&period=1h`;
+    try {
+      const js = await Promise.all([`/fapi/v1/premiumIndex?symbol=${sym}`, `/futures/data/openInterestHist?${q}&limit=25`,
+        `/futures/data/globalLongShortAccountRatio?${q}&limit=1`, `/futures/data/topLongShortPositionRatio?${q}&limit=1`,
+        `/futures/data/takerlongshortRatio?${q}&limit=1`].map((u) => fetch(H + u).then((r) => (r.ok ? r.json() : null))));
+      const [pr, oi, ls, top, tk] = js;
+      if (!pr || !oi || !oi.length) throw 0;
+      d = { f: +pr.lastFundingRate, oi: +oi[oi.length - 1].sumOpenInterestValue, oi0: +oi[0].sumOpenInterestValue,
+        ls: ls && ls[0] ? +ls[0].longAccount : null, top: top && top[0] ? +top[0].longAccount : null, tk: tk && tk[0] ? +tk[0].buySellRatio : null };
+      LQ.p = LQ.p || {}; LQ.p[sym] = { at: Date.now(), d };
+    } catch (e) { d = null; }
+  }
+  if (S.lqKey !== key) return;
+  if (!d) { box.hidden = true; return; }
+  const money = (v) => "$" + (v >= 1e9 ? (v / 1e9).toFixed(2) + "B" : v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : Math.round(v / 1e3) + "K");
+  const sg = (v, k = 2) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(k);
+  const ch = d.oi0 ? (d.oi / d.oi0 - 1) * 100 : 0, fp = d.f * 100;
+  const cls = (v) => (v > 0 ? "up" : v < 0 ? "dn" : "");
+  const cell = (lab, val, c2, sub) => `<div class="pc"><span>${esc(lab)}</span><b class="${c2 || ""}">${esc(val)}</b>${sub ? `<i>${esc(sub)}</i>` : ""}</div>`;
+  let crowd = "";
+  if (d.ls != null) {
+    const L = d.ls * 100;
+    crowd = L >= 60 ? t("lqp_crowd_long", { n: L.toFixed(0) }) : L <= 40 ? t("lqp_crowd_short", { n: (100 - L).toFixed(0) }) : t("lqp_crowd_mid");
+  }
+  box.innerHTML = `<div class="pk">${esc(t("lqp_title"))}</div><div class="pgrid">
+    ${cell(t("lqp_fund"), sg(fp, 4) + "%", cls(fp), t("lqp_fund_sub"))}
+    ${cell(t("lqp_oi"), money(d.oi), "", sg(ch, 1) + "% " + t("lqp_24h"))}
+    ${d.ls != null ? cell(t("lqp_ls"), (d.ls * 100).toFixed(0) + "% / " + (100 - d.ls * 100).toFixed(0) + "%", "", t("lqp_ls_sub")) : ""}
+    ${d.top != null ? cell(t("lqp_top"), (d.top * 100).toFixed(0) + "% " + t("lqp_long"), "", t("lqp_top_sub")) : ""}
+    ${d.tk != null ? cell(t("lqp_taker"), d.tk.toFixed(2), d.tk > 1 ? "up" : "dn", t(d.tk > 1 ? "lqp_buy" : "lqp_sell")) : ""}
+    </div>${crowd ? `<p class="pcrowd">${esc(crowd)}</p>` : ""}`;
+  box.hidden = false;
 }
 
 const hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)).join(",");
