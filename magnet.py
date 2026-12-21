@@ -145,7 +145,7 @@ def main():
             daily = json.load(f)
     today = time.strftime("%Y-%m-%d", time.gmtime(now / 1000))
     hour = time.gmtime(now / 1000).tm_hour
-    if DAY_OPEN_H <= hour < DAY_CLOSE_H and not any(d["date"] == today for d in daily):
+    if DAY_OPEN_H <= hour < DAY_OPEN_H + 4 and not any(d["date"] == today for d in daily):
         try:
             rows = klines("BTCUSDT", "15m", 97)[:-1]
             c = call(rows)
