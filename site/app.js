@@ -15,6 +15,10 @@ const I18N = {
     lqp_crowd_long: "Толпа в лонгах: {n}% аккаунтов. Когда все в одну сторону, ликвидации этой стороны случаются чаще.",
     lqp_crowd_short: "Толпа в шортах: {n}% аккаунтов. Когда все в одну сторону, ликвидации этой стороны случаются чаще.",
     lqp_crowd_mid: "Толпа поделилась примерно поровну, явного перекоса нет.",
+    lqa_title: "Проверка магнита: сбывается ли?", lqa_hits: "прогнозов сбылись за 24 ч: {h} из {n}",
+    lqa_base: "Для сравнения: скопление с другой стороны цена задела в {p} случаев.",
+    lqa_coin: "{c}: {p} ({h} из {n}).", lqa_open: "Ждут проверки: {n}. Каждый час бот записывает новый прогноз по 6 монетам.",
+    lqa_wait: "Проверка началась 21.12: бот каждый час записывает прогноз по 6 монетам и через 24 ч смотрит, дошла ли цена. Ждут проверки: {n}. Первые итоги появятся через сутки.",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -127,6 +131,10 @@ const I18N = {
     lqp_crowd_long: "Crowd is long: {n}% of accounts. When everyone leans one way, that side gets liquidated more often.",
     lqp_crowd_short: "Crowd is short: {n}% of accounts. When everyone leans one way, that side gets liquidated more often.",
     lqp_crowd_mid: "The crowd is split roughly evenly, no clear lean.",
+    lqa_title: "Magnet check: does it come true?", lqa_hits: "of calls hit within 24h: {h} of {n}",
+    lqa_base: "For comparison: price touched the cluster on the other side in {p} of cases.",
+    lqa_coin: "{c}: {p} ({h} of {n}).", lqa_open: "Waiting to be checked: {n}. Every hour the bot logs a new call for 6 coins.",
+    lqa_wait: "Tracking started on Dec 21: every hour the bot logs a call for 6 coins and checks 24h later whether price got there. Waiting: {n}. First results in a day.",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -2352,6 +2360,7 @@ async function drawLiq(key) {
       : `<div class="lqmag ${dir}">${dir === "up" ? "🧲⬆" : "🧲⬇"} ${esc(t(dir === "up" ? "lq_mag_go_up" : "lq_mag_go_dn", { p: fmt(x.p), pc: pc(x.p) }))}</div>`;
   }
   lqPulse(sym, key);
+  lqAcc(sym, key);
   $("lq-info").innerHTML = mag + `<div class="lqrow up"><span>${esc(t("lq_above"))}</span><b>${topUp ? fmt(topUp) + " · " + pc(topUp) : "—"}</b></div>
     <div class="lqrow dn"><span>${esc(t("lq_below"))}</span><b>${topDn ? fmt(topDn) + " · " + pc(topDn) : "—"}</b></div>`;
   const box = el.parentElement, dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -2461,6 +2470,32 @@ async function lqPulse(sym, key) {
     ${d.top != null ? cell(t("lqp_top"), (d.top * 100).toFixed(0) + "% " + t("lqp_long"), "", t("lqp_top_sub")) : ""}
     ${d.tk != null ? cell(t("lqp_taker"), d.tk.toFixed(2), d.tk > 1 ? "up" : "dn", t(d.tk > 1 ? "lqp_buy" : "lqp_sell")) : ""}
     </div>${crowd ? `<p class="pcrowd">${esc(crowd)}</p>` : ""}`;
+  box.hidden = false;
+}
+
+/** Magnet track record (site/magnet.json, written hourly by magnet.py): how often price reached the called cluster
+ *  within 24h, next to how often the cluster on the other side was reached (baseline). */
+async function lqAcc(sym, key) {
+  const box = $("lq-acc");
+  if (!LQ.acc || Date.now() - LQ.acc.at > 5 * 60 * 1000) {
+    try { const r = await fetch("magnet.json?" + Date.now()); LQ.acc = { at: Date.now(), d: r.ok ? await r.json() : null }; }
+    catch (e) { LQ.acc = { at: Date.now(), d: null }; }
+  }
+  if (S.lqKey !== key) return;
+  const d = LQ.acc.d;
+  if (!d) { box.hidden = true; return; }
+  const pct = (a, b) => (b ? Math.round((a / b) * 100) + "%" : "—");
+  const coin = sym.replace("USDT", ""), c = d.coins && d.coins[coin];
+  let body;
+  if (!d.resolved) body = `<p class="accnote">${esc(t("lqa_wait", { n: d.open || 0 }))}</p>`;
+  else {
+    const worse = d.base_n && d.hits / d.resolved < d.base_hits / d.base_n;
+    body = `<div class="accbig"><b class="${worse ? "dn" : ""}">${pct(d.hits, d.resolved)}</b><span>${esc(t("lqa_hits", { h: d.hits, n: d.resolved }))}</span></div>`
+      + (d.base_n ? `<p class="accnote">${esc(t("lqa_base", { p: pct(d.base_hits, d.base_n) }))}</p>` : "")
+      + (c ? `<p class="accnote">${esc(t("lqa_coin", { c: coin, p: pct(c.hits, c.n), h: c.hits, n: c.n }))}</p>` : "")
+      + `<p class="accnote muted">${esc(t("lqa_open", { n: d.open || 0 }))}</p>`;
+  }
+  box.innerHTML = `<div class="pk">${esc(t("lqa_title"))}</div>${body}`;
   box.hidden = false;
 }
 

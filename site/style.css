@@ -730,3 +730,8 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .pc b.up { color: var(--green); } .pc b.dn { color: var(--red); }
 .pc i { font-style: normal; font-size: 11px; color: var(--muted); }
 .pcrowd { margin: 10px 0 0; font-size: 13.5px; font-weight: 700; line-height: 1.35; }
+.accbig { display: flex; align-items: baseline; gap: 10px; margin-top: 6px; }
+.accbig b { font-size: 30px; font-weight: 900; color: var(--green); }
+.accbig span { font-size: 13px; color: var(--muted); }
+.accnote { margin: 6px 0 0; font-size: 13.5px; line-height: 1.35; }
+.accbig b.dn { color: var(--red); }
