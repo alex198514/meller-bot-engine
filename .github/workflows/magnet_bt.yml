@@ -1,0 +1,36 @@
+# Research only: magnet_bt.py (liquidation magnet, 12 months, 6 coins, 15m). Started by hand
+# (Actions > magnet_bt > Run workflow). Commits paper/magnet_bt.json and site/magnet_bt.json; never trades.
+name: magnet_bt
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  bt:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run backtest
+        run: python3 -u magnet_bt.py
+      - name: Commit report
+        run: |
+          git add -f paper/magnet_bt.json site/magnet_bt.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "research: magnet backtest $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          exit 1
