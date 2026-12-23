@@ -36,9 +36,12 @@ const I18N = {
     rk_note: "Считается из фандинга, перекоса толпы и роста открытого интереса. Индикатор, не сигнал.",
     tw_title: "Двойник рынка · BTC", tw_load: "Ищу похожие моменты в истории…", tw_res: "В {u} из 10 похожих случаев BTC через 24 ч был выше · медиана {m}",
     tw_range: "Разброс: от {lo} до {hi}. Поиск по {days} дням часовых свечей.", tw_note: "Берём форму последних 48 часов и ищем 10 самых похожих моментов в прошлом. Это история, не прогноз.",
-    tw_now: "последние 48 ч", tw_next: "что было дальше (24 ч)", cd_btn: "Карточка дня для X", cd_wait: "Собираю картинку…",
+    tw_now: "последние 48 ч", tw_next: "что было дальше (24 ч)", cd_btn: "Карточка для X", cd_wait: "Собираю картинку…",
     lqa_bt: "Проверка за 12 мес. (6 монет, {n} случаев): даже лучший из 24 вариантов магнита отличается от случайности на {e} п.п. · {r}", lqa_bt_pass: "прошёл", lqa_bt_fail: "не прошёл, пока это просто карта",
     lqa_bt_wait: "Проверка на истории за 12 месяцев идёт.", dc_exp: "Эксперимент: магнит на истории пока не лучше случайности.",
+    td_title: "Сегодня · BTC", td_side_long: "под ударом лонги", td_side_short: "под ударом шорты", td_twin: "Двойник: {u}/10 вверх, медиана {m}",
+    td_eq: "Прогноз дня: равновесие", td_up: "Прогноз дня: вверх к {p}", td_dn: "Прогноз дня: вниз к {p}", td_exp: "эксперимент",
+    gy_link: "🪦 Кладбище стратегий: что мы проверили и выбросили",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -172,9 +175,12 @@ const I18N = {
     rk_note: "Built from funding, crowd skew and open interest growth. An indicator, not a signal.",
     tw_title: "Market twin · BTC", tw_load: "Searching history for similar moments…", tw_res: "In {u} of 10 similar cases BTC was higher 24h later · median {m}",
     tw_range: "Range: {lo} to {hi}. Searched {days} days of 1h candles.", tw_note: "Takes the shape of the last 48 hours and finds the 10 closest moments in the past. History, not a forecast.",
-    tw_now: "last 48h", tw_next: "what came next (24h)", cd_btn: "Card of the day for X", cd_wait: "Building the picture…",
+    tw_now: "last 48h", tw_next: "what came next (24h)", cd_btn: "Card for X", cd_wait: "Building the picture…",
     lqa_bt: "12-month test (6 coins, {n} cases): even the best of 24 magnet variants differs from chance by {e} pp · {r}", lqa_bt_pass: "passed", lqa_bt_fail: "failed, for now it is just a map",
     lqa_bt_wait: "The 12-month history test is running.", dc_exp: "Experiment: on history the magnet is not better than chance yet.",
+    td_title: "Today · BTC", td_side_long: "longs at risk", td_side_short: "shorts at risk", td_twin: "Twin: {u}/10 up, median {m}",
+    td_eq: "Call of the day: balanced", td_up: "Call of the day: up to {p}", td_dn: "Call of the day: down to {p}", td_exp: "experiment",
+    gy_link: "🪦 Strategy graveyard: what we tested and threw away",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -830,6 +836,7 @@ function renderMacro() {
 }
 
 function renderOverview() {
+  $("gy-link").textContent = t("gy_link"); $("gy-link").href = "graveyard.html?lang=" + S.lang;
   renderFng();
   renderMacro();
   renderHeat();
@@ -2515,10 +2522,13 @@ async function dailyCall() {
   const d = LQ.acc.d, list = d && d.daily;
   if (!list || !list.length) {
     box.innerHTML = `<div class="dcall"><div class="dct">${esc(t("dc_title"))}</div><p class="dcs">${esc(t("dc_first"))}</p></div>`;
+    $("td-daily").textContent = "🧲 " + t("dc_first");
     return;
   }
   const bt = await btLoad();
   const x = list[0], money = (v) => "$" + Math.round(v).toLocaleString("en-US");
+  $("td-daily").innerHTML = x.dir === "eq" ? `⚖️ ${esc(t("td_eq"))}` : `🧲 ${esc(t(x.dir === "up" ? "td_up" : "td_dn", { p: money(x.target) }))}`
+    + ({ hit: " ✅", miss: " ❌" }[x.status] || "") + (bt && !bt.pass ? ` <em>${esc(t("td_exp"))}</em>` : "");
   const head = x.dir === "eq" ? t("dc_eq") : t(x.dir === "up" ? "dc_up" : "dc_dn", { p: money(x.target), pc: ((x.target / x.price - 1) * 100).toFixed(1) });
   const st = { open: ["⏳", t("dc_open")], hit: ["✅", t("dc_hit")], miss: ["❌", t("dc_miss")], none: ["⚖️", t("dc_none")] }[x.status] || ["", ""];
   const dots = list.slice(0, 10).reverse().map((y) => `<i class="dd ${y.status}" title="${esc(y.date)}"></i>`).join("");
@@ -2671,7 +2681,8 @@ function gaugeSvg(s, w = 220) {
 async function riskCard() {
   const box = $("sig-risk"); if (!box) return;
   const d = await riskData();
-  if (!d) { box.innerHTML = ""; return; }
+  if (!d) { box.innerHTML = ""; $("td-risk").textContent = "🌡 —"; return; }
+  $("td-risk").innerHTML = `🌡 <b>${d.score}</b> ${esc(t("rk_" + riskZone(d.score)))}${d.side !== "none" ? " · " + esc(t("td_side_" + d.side)) : ""}`;
   const z = riskZone(d.score), sg = (v, k) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(k);
   box.innerHTML = `<div class="risk ${z}"><div class="dct">🌡 ${esc(t("rk_title"))}</div>
     <div class="rkrow">${gaugeSvg(d.score, 150)}<div><b class="rkn">${d.score}</b><span class="rkz">${esc(t("rk_" + z))}</span>
@@ -2714,10 +2725,11 @@ async function twinData() {
 }
 async function twinCard() {
   const box = $("sig-twin"); if (!box) return;
-  if (!TW.d) box.innerHTML = `<div class="twin"><div class="dct">👯 ${esc(t("tw_title"))}</div><p class="dcs">${esc(t("tw_load"))}</p></div>`;
+  if (!TW.d) $("td-twin").textContent = "👯 " + t("tw_load");
   let d = null; try { d = await twinData(); } catch (e) { d = null; }
-  if (!d) { box.innerHTML = ""; return; }
+  if (!d) { box.innerHTML = ""; $("td-twin").textContent = "👯 —"; return; }
   const sg = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%";
+  $("td-twin").innerHTML = `👯 ${esc(t("td_twin", { u: d.up, m: sg(d.med) }))}`;
   box.innerHTML = `<div class="twin ${d.med >= 0 ? "up" : "dn"}"><div class="dct">👯 ${esc(t("tw_title"))}</div>
     <canvas id="tw-cv"></canvas>
     <div class="dch">${esc(t("tw_res", { u: d.up, m: sg(d.med) }))}</div>
@@ -2792,7 +2804,13 @@ document.addEventListener("click", async (e) => {
   } catch (err) { /* nothing */ }
   b.disabled = false; b.textContent = "📸 " + t("cd_btn");
 });
-function dayCardBtn() { const box = $("sig-card"); if (box) box.innerHTML = `<button type="button" class="daycard" id="day-card">📸 ${esc(t("cd_btn"))}</button>`; }
+function dayCardBtn() { $("td-title").textContent = t("td_title"); const b = $("day-card"); if (b && !b.disabled) b.textContent = "📸 " + t("cd_btn"); }
+document.addEventListener("click", (e) => {
+  const r = e.target.closest(".tdrow"); if (!r) return;
+  const body = $("sig-" + r.dataset.td), open = body.hidden;
+  document.querySelectorAll(".tdrow").forEach((x) => { x.setAttribute("aria-expanded", "false"); $("sig-" + x.dataset.td).hidden = true; });
+  if (open) { body.hidden = false; r.setAttribute("aria-expanded", "true"); if (r.dataset.td === "twin") twinCard(); }
+});
 
 const hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)).join(",");
 

@@ -807,3 +807,26 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .daycard:disabled { opacity: .6; }
 .btline { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; }
 .btline.pass { color: #3dffa0; } .btline.fail { color: #ffb36b; }
+/* "Today" block (v53): one card, three rows that open */
+.today { margin: 0 0 12px; padding: 12px 12px 6px; border-radius: 16px; background: #070b1d; color: #fff;
+  box-shadow: 0 0 0 1.5px rgba(255,47,160,.55), 0 0 20px rgba(139,92,255,.3); }
+.tdh { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;
+  font-size: 12px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: rgba(220,225,255,.75); }
+.tdcard { flex: none; border: 0; border-radius: 10px; padding: 7px 11px; font: inherit; font-size: 12.5px; font-weight: 900; letter-spacing: 0; text-transform: none;
+  color: #fff; cursor: pointer; background: linear-gradient(90deg,#ff8a3d,#ff2fa0 50%,#8b5cff); box-shadow: 0 0 12px rgba(255,47,160,.45); }
+.tdcard:disabled { opacity: .6; }
+.tdrow { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; padding: 11px 4px; border: 0;
+  border-top: 1px solid rgba(255,255,255,.08); background: none; color: #fff; font: inherit; font-size: 14.5px; font-weight: 700; text-align: left; cursor: pointer; }
+.tdrow b { font-size: 16px; font-weight: 900; }
+.tdrow em { font-style: normal; font-size: 11px; font-weight: 800; color: #ffb36b; border: 1px solid rgba(255,179,107,.5); border-radius: 6px; padding: 1px 5px; margin-left: 4px; }
+.tdrow i { font-style: normal; font-size: 20px; color: rgba(220,225,255,.5); transition: transform .2s; }
+.tdrow[aria-expanded=true] i { transform: rotate(90deg); }
+.tdbody > div { margin: 0 0 8px; box-shadow: none !important; background: rgba(255,255,255,.04); }
+.tdbody .dcall, .tdbody .risk, .tdbody .twin { padding: 12px; }
+/* compact game */
+.game { padding: 11px 12px; }
+.game .gmq { font-size: 14px; margin: 6px 0; }
+.gmb button { padding: 9px; font-size: 15px; }
+.gms { margin-top: 7px; }
+.gylink { display: block; margin: 18px 0 4px; padding: 12px 14px; border-radius: 14px; background: #0b0b14; color: #e8e8f5; font-weight: 800; font-size: 14px; text-decoration: none;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.12); }

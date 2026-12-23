@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Meller Bot · Strategy graveyard</title>
+<meta name="theme-color" content="#06060d">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: radial-gradient(1200px 600px at 50% -10%, #1b0b3a 0%, #06060d 60%); color: #ecebf7;
+    font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; min-height: 100vh; }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 18px 16px 40px; }
+  .top { display: flex; justify-content: space-between; align-items: center; }
+  a.back { color: #c9a7ff; text-decoration: none; font-weight: 800; font-size: 14px; }
+  button.lang { border: 1px solid rgba(255,255,255,.2); background: none; color: #fff; border-radius: 10px; padding: 6px 10px; font-weight: 800; cursor: pointer; }
+  h1 { font-size: 28px; line-height: 1.15; margin: 18px 0 6px; }
+  .lead { color: rgba(236,235,247,.75); margin: 0 0 6px; }
+  .rule { font-size: 13px; color: rgba(236,235,247,.6); margin: 0 0 18px; }
+  .g { position: relative; margin: 0 0 12px; padding: 14px 14px 12px 58px; border-radius: 16px; background: #0d0d18;
+    box-shadow: 0 0 0 1px rgba(255,255,255,.08); }
+  .g:target { box-shadow: 0 0 0 2px #ff4d7d, 0 0 20px rgba(255,77,125,.35); }
+  .g .ic { position: absolute; left: 14px; top: 13px; font-size: 30px; }
+  .g h2 { font-size: 17px; margin: 0 0 2px; }
+  .g .meta { font-size: 12.5px; color: rgba(236,235,247,.55); margin: 0 0 8px; }
+  .g .num { display: inline-block; font-weight: 900; font-size: 15px; color: #ff6b8e; margin: 0 0 6px; }
+  .g p { margin: 0; font-size: 14px; color: rgba(236,235,247,.85); }
+  .g a.share { display: inline-block; margin-top: 8px; font-size: 12.5px; color: #8fb6ff; text-decoration: none; }
+  .alive { box-shadow: 0 0 0 1.5px #3dffa0, 0 0 20px rgba(61,255,160,.25); }
+  .alive .num { color: #3dffa0; }
+  h3 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: rgba(236,235,247,.55); margin: 22px 0 10px; }
+  .foot { text-align: center; font-size: 12px; color: rgba(236,235,247,.45); margin-top: 26px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="back" id="back" href="./#overview"></a><button class="lang" id="lang" type="button"></button></div>
+  <h1 id="title"></h1>
+  <p class="lead" id="lead"></p>
+  <p class="rule" id="rule"></p>
+  <div id="list"></div>
+  <div class="foot">built with Claude Code · @meller_ai · not financial advice</div>
+</div>
+<script>
+const T = {
+  ru: { back: "← К боту", title: "🪦 Кладбище стратегий", lang: "EN",
+    lead: "Все идеи, которые мы проверили на истории и выбросили. Другие показывают только победы, мы показываем и провалы.",
+    rule: "Правило прохода записывается до теста. Подкрутка после теста не считается.",
+    alive_h: "Выжила одна", dead_h: "Похоронены", link: "Ссылка на эту могилу", link_alive: "Ссылка",
+    items: [
+      ["magnet", "🧲", "Магнит ликвидаций", "проверено 23.12.2026 · 12 месяцев · 6 монет · 52 558 случаев",
+        "Лучший из 24 вариантов: −0,6 п.п. против случайности",
+        "Идея: цена тянется к крупному скоплению ликвидаций. На деле за сутки цена чаще задевает обе стороны, и размер скопления ничего не говорит о направлении. Карта ликвидаций в боте осталась, прогнозировать по ней нельзя."],
+      ["bos", "📐", "Пробой структуры (4ч)", "проверено 07.12.2026 · 3 года · 31 монета",
+        "Тестовый год: 943 сделки, в среднем −0,094R",
+        "На двух годах обучения был небольшой плюс, на новом годе сломался. Классическая подгонка под историю."],
+      ["fakeout", "🎣", "Ложный пробой (1ч)", "3 года · 33 монеты",
+        "Тестовый год: 6 025 сделок, в среднем −0,128R",
+        "Минус даже на годах обучения. Ловить ложные пробои по этим правилам дороже, чем стоят сами пробои."],
+      ["momentum", "🚀", "Импульс по тренду (дневки)", "3 года · 33 монеты",
+        "Тестовый год: −40,6%, Sharpe −0,65",
+        "На обучении выбранная настройка давала +44%. На следующем году потеряла почти половину."],
+      ["wave3", "🌊", "Волна 3", "3 года · 33 монеты · правила живого бота",
+        "Тестовый год: 1 686 сделок, в среднем −0,072R",
+        "Первые два года был плюс, на третьем минус. В боте показывается только как наблюдение, не рекомендация."]
+    ],
+    alive: ["carry", "🌱", "Фандинг-керри (нейтрально к рынку)", "3 года · 33 монеты",
+      "Тестовый год: +46,8%, Sharpe 3,2, просадка −4,0%",
+      "Единственная прошла проверку. Сейчас идёт живая проверка, решение 11.01.2027."] },
+  en: { back: "← Back to the bot", title: "🪦 Strategy graveyard", lang: "RU",
+    lead: "Every idea we tested on history and threw away. Others only show their wins. We show the losses too.",
+    rule: "The pass rule is written before the test. Tuning after the test does not count.",
+    alive_h: "One survived", dead_h: "Buried", link: "Link to this grave", link_alive: "Link",
+    items: [
+      ["magnet", "🧲", "Liquidation magnet", "tested 23 Dec 2026 · 12 months · 6 coins · 52,558 cases",
+        "Best of 24 variants: −0.6 pp vs chance",
+        "The idea: price gets pulled to the big liquidation cluster. In reality price often touches both sides within a day, and cluster size says nothing about direction. The map stays in the bot, but you can't forecast with it."],
+      ["bos", "📐", "Break of structure (4h)", "tested 7 Dec 2026 · 3 years · 31 coins",
+        "Test year: 943 trades, avg −0.094R",
+        "A small plus on the two training years, broke on the new year. Classic overfitting."],
+      ["fakeout", "🎣", "Failed breakout (1h)", "3 years · 33 coins",
+        "Test year: 6,025 trades, avg −0.128R",
+        "Negative even on the training years. Fading breakouts with these rules costs more than the breakouts are worth."],
+      ["momentum", "🚀", "Time-series momentum (daily)", "3 years · 33 coins",
+        "Test year: −40.6%, Sharpe −0.65",
+        "The setting picked on training made +44%. The next year it lost almost half."],
+      ["wave3", "🌊", "Wave 3", "3 years · 33 coins · the live bot's rules",
+        "Test year: 1,686 trades, avg −0.072R",
+        "Plus in the first two years, minus in the third. In the bot it is shown only as an observation, not a recommendation."]
+    ],
+    alive: ["carry", "🌱", "Funding carry (market-neutral)", "3 years · 33 coins",
+      "Test year: +46.8%, Sharpe 3.2, max drawdown −4.0%",
+      "The only one that passed. Now in a live check, decision on 11 Jan 2027."] }
+};
+let lang;
+try { lang = new URLSearchParams(location.search).get("lang") || localStorage.getItem("lang"); } catch (e) {}
+if (lang !== "en" && lang !== "ru") lang = (navigator.language || "").startsWith("ru") ? "ru" : "en";
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function card(x, L, alive) {
+  return `<div class="g${alive ? " alive" : ""}" id="${x[0]}"><span class="ic">${x[1]}</span><h2>${esc(x[2])}</h2><p class="meta">${esc(x[3])}</p>
+    <span class="num">${esc(x[4])}</span><p>${esc(x[5])}</p><a class="share" href="#${x[0]}">🔗 ${esc(alive ? L.link_alive : L.link)}</a></div>`;
+}
+function render() {
+  const L = T[lang];
+  document.documentElement.lang = lang;
+  for (const k of ["back", "title", "lead", "rule", "lang"]) document.getElementById(k).textContent = L[k];
+  document.getElementById("list").innerHTML = `<h3>${esc(L.alive_h)}</h3>${card(L.alive, L, true)}<h3>${esc(L.dead_h)}</h3>${L.items.map((x) => card(x, L)).join("")}`;
+  if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) el.scrollIntoView(); }
+}
+document.getElementById("lang").onclick = () => { lang = lang === "ru" ? "en" : "ru"; try { localStorage.setItem("lang", lang); } catch (e) {} render(); };
+render();
+</script>
+</body>
+</html>
