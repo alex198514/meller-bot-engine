@@ -1111,34 +1111,23 @@ function bubbleSprite(n, r, ch, a, gold) {
   oc.width = oc.height = Math.ceil(d * dpr);
   const c = oc.getContext("2d"); c.scale(dpr, dpr);
   const cx = r + pad, cy = r + pad;
-  const col = ch == null ? [150, 160, 185] : ch >= 0 ? [40, 230, 120] : [255, 60, 95];
-  const k = 0.35 + 0.65 * a;
+  const col = ch == null ? [120, 128, 145] : ch >= 0 ? [22, 199, 90] : [234, 57, 67];
+  const k = 0.45 + 0.55 * a;
   c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI);
-  c.shadowColor = rgbaA(col, 0.35 + 0.45 * k); c.shadowBlur = 4 + 12 * k;
-  c.fillStyle = "#0a0e1c"; c.fill(); c.shadowBlur = 0;
-  const g = c.createRadialGradient(cx, cy + r * 0.1, r * 0.1, cx, cy, r);
-  g.addColorStop(0, rgbaA(col, 0.04)); g.addColorStop(0.55, rgbaA(col, 0.12 + 0.16 * k));
-  g.addColorStop(0.85, rgbaA(col, 0.38 + 0.32 * k)); g.addColorStop(1, rgbaA(col, 0.75 + 0.25 * k));
+  const g = c.createRadialGradient(cx, cy, r * 0.05, cx, cy, r);
+  g.addColorStop(0, rgbaA(col, 0.02)); g.addColorStop(0.6, rgbaA(col, 0.08 + 0.1 * k));
+  g.addColorStop(0.88, rgbaA(col, 0.3 + 0.3 * k)); g.addColorStop(1, rgbaA(col, 0.7 + 0.3 * k));
   c.fillStyle = g; c.fill();
-  c.save(); c.clip();
-  const hx = cx - r * 0.32, hy = cy - r * 0.42, hg = c.createRadialGradient(hx, hy, 0, hx, hy, r * 0.62);
-  hg.addColorStop(0, "rgba(255,255,255,0.42)"); hg.addColorStop(0.5, "rgba(255,255,255,0.08)"); hg.addColorStop(1, "rgba(255,255,255,0)");
-  c.fillStyle = hg; c.fillRect(cx - r, cy - r, 2 * r, 2 * r);
-  const bg = c.createLinearGradient(0, cy + r * 0.4, 0, cy + r);
-  bg.addColorStop(0, rgbaA(col, 0)); bg.addColorStop(1, rgbaA(col, 0.35));
-  c.fillStyle = bg; c.fillRect(cx - r, cy, 2 * r, r);
-  c.restore();
-  c.beginPath(); c.arc(cx, cy, r - 0.5, 0, 2 * Math.PI);
-  c.lineWidth = Math.max(1.4, r * 0.05); c.strokeStyle = rgbaA(col, 0.7 + 0.3 * k); c.stroke();
+  c.beginPath(); c.arc(cx, cy, r - 1, 0, 2 * Math.PI);
+  c.lineWidth = Math.max(1.5, Math.min(3, r * 0.04)); c.strokeStyle = rgbaA(col, 0.85 + 0.15 * k); c.stroke();
   if (gold) { c.beginPath(); c.arc(cx, cy, r + 4, 0, 2 * Math.PI); c.lineWidth = 2; c.setLineDash([5, 4]); c.strokeStyle = "#f5b942"; c.stroke(); c.setLineDash([]); }
   c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff";
-  c.shadowColor = "rgba(0,0,0,0.6)"; c.shadowBlur = 3;
+  c.shadowBlur = 0;
   const pct = ch == null ? "" : (ch >= 0 ? "+" : "−") + Math.abs(ch).toFixed(Math.abs(ch) < 10 ? 1 : 0) + "%";
   const fit = (txt, fs, wt, maxW) => { c.font = `${wt} ${fs}px Manrope, system-ui, sans-serif`; const w = c.measureText(txt).width; if (w > maxW) { fs *= maxW / w; c.font = `${wt} ${fs}px Manrope, system-ui, sans-serif`; } return fs; };
   const im = r >= 20 ? bubbleIcon(n.sym) : null;
   if (r >= 20) {
     const is = r * 0.46, iy = cy - r * 0.36;
-    c.shadowBlur = 6;
     if (im) c.drawImage(im, cx - is / 2, iy - is / 2, is, is);
     else { c.beginPath(); c.arc(cx, iy, is / 2, 0, 2 * Math.PI); c.fillStyle = rgbaA(col, 0.9); c.fill();
       c.fillStyle = "#fff"; fit(n.coin[0], is * 0.6, 900, is); c.fillText(n.coin[0], cx, iy + 1); }

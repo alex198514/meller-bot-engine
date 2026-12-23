@@ -839,3 +839,11 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .ht span { font-weight: 800; opacity: .95; }
 .ht:hover { filter: brightness(1.15); }
 .bubble-box { background: radial-gradient(120% 80% at 50% 0%, #141a36 0%, #070a16 55%, #04050c 100%); border-radius: 18px 18px 0 0; }
+/* CryptoBubbles look (v55): black screen, transparent bubbles */
+.bubbles-overlay { background: #000 !important; color: #fff; }
+.bubbles-overlay .bub-head h2, .bubbles-overlay .bhint { color: rgba(255,255,255,.85); }
+.bubbles-overlay .bub-close { background: #1a1a1a; border-color: #333; color: #fff; }
+.bubbles-overlay .seg { background: #141414; border-color: #2a2a2a; }
+.bubbles-overlay .seg button { color: rgba(255,255,255,.65); }
+.bubbles-overlay .seg button.on { background: #2a2a2a; color: #fff; }
+.bubble-box { background: #000 !important; border-radius: 0; }
