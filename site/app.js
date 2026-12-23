@@ -37,7 +37,7 @@ const I18N = {
     tw_title: "Двойник рынка · BTC", tw_load: "Ищу похожие моменты в истории…", tw_res: "В {u} из 10 похожих случаев BTC через 24 ч был выше · медиана {m}",
     tw_range: "Разброс: от {lo} до {hi}. Поиск по {days} дням часовых свечей.", tw_note: "Берём форму последних 48 часов и ищем 10 самых похожих моментов в прошлом. Это история, не прогноз.",
     tw_now: "последние 48 ч", tw_next: "что было дальше (24 ч)", cd_btn: "Карточка дня для X", cd_wait: "Собираю картинку…",
-    lqa_bt: "Проверка за 12 мес. (6 монет): магнит против случайности {e} п.п. · {r}", lqa_bt_pass: "прошёл", lqa_bt_fail: "не прошёл, пока это просто карта",
+    lqa_bt: "Проверка за 12 мес. (6 монет, {n} случаев): даже лучший из 24 вариантов магнита отличается от случайности на {e} п.п. · {r}", lqa_bt_pass: "прошёл", lqa_bt_fail: "не прошёл, пока это просто карта",
     lqa_bt_wait: "Проверка на истории за 12 месяцев идёт.", dc_exp: "Эксперимент: магнит на истории пока не лучше случайности.",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
@@ -173,7 +173,7 @@ const I18N = {
     tw_title: "Market twin · BTC", tw_load: "Searching history for similar moments…", tw_res: "In {u} of 10 similar cases BTC was higher 24h later · median {m}",
     tw_range: "Range: {lo} to {hi}. Searched {days} days of 1h candles.", tw_note: "Takes the shape of the last 48 hours and finds the 10 closest moments in the past. History, not a forecast.",
     tw_now: "last 48h", tw_next: "what came next (24h)", cd_btn: "Card of the day for X", cd_wait: "Building the picture…",
-    lqa_bt: "12-month test (6 coins): magnet vs chance {e} pp · {r}", lqa_bt_pass: "passed", lqa_bt_fail: "failed, for now it is just a map",
+    lqa_bt: "12-month test (6 coins, {n} cases): even the best of 24 magnet variants differs from chance by {e} pp · {r}", lqa_bt_pass: "passed", lqa_bt_fail: "failed, for now it is just a map",
     lqa_bt_wait: "The 12-month history test is running.", dc_exp: "Experiment: on history the magnet is not better than chance yet.",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
@@ -2474,7 +2474,7 @@ async function btLoad() {
   }
   return BT.d;
 }
-const btLine = (b) => (b ? `<p class="btline ${b.pass ? "pass" : "fail"}">${b.pass ? "✅" : "⚠️"} ${esc(t("lqa_bt", { e: (b.oos.edge >= 0 ? "+" : "−") + Math.abs(b.oos.edge).toFixed(1), r: t(b.pass ? "lqa_bt_pass" : "lqa_bt_fail") }))}</p>` : "");
+const btLine = (b) => (b ? `<p class="btline ${b.pass ? "pass" : "fail"}">${b.pass ? "✅" : "⚠️"} ${esc(t("lqa_bt", { n: (b.records || 0).toLocaleString("ru-RU"), e: (b.oos.edge >= 0 ? "+" : "−") + Math.abs(b.oos.edge).toFixed(1), r: t(b.pass ? "lqa_bt_pass" : "lqa_bt_fail") }))}</p>` : "");
 
 /** Magnet track record (site/magnet.json, written hourly by magnet.py): how often price reached the called cluster
  *  within 24h, next to how often the cluster on the other side was reached (baseline). */
