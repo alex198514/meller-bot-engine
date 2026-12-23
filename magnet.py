@@ -37,8 +37,8 @@ def klines(sym, interval, limit, start=None):
     return [{"t": k[0], "h": float(k[2]), "l": float(k[3]), "c": float(k[4]), "v": float(k[7])} for k in fetch_json(q)]
 
 
-def call(rows):
-    """The app's magnet call on these candles: (dir, price, target, other) or None when balanced / no clusters."""
+def clusters(rows):
+    """Nearest big liquidation cluster above and below: (last, up, dn), each (price, distance, size) or None."""
     last = rows[-1]["c"]
     pmin, pmax = min(r["l"] for r in rows), max(r["h"] for r in rows)
     lo, hi = min(pmin, last * 0.955) * 0.995, max(pmax, last * 1.045) * 1.005
@@ -78,7 +78,12 @@ def call(rows):
                 best = (p, d, v)
         return best
 
-    nu, nd = near(up, True), near(dn, False)
+    return last, near(up, True), near(dn, False)
+
+
+def call(rows):
+    """The app's magnet call on these candles: (dir, price, target, other) or None when balanced / no clusters."""
+    last, nu, nd = clusters(rows)
     pull = lambda x: x[2] / max(x[1], 0.002) if x else 0.0
     pu, pd = pull(nu), pull(nd)
     if pu > pd * 1.3:
