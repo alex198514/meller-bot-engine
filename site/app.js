@@ -31,6 +31,14 @@ const I18N = {
     gm_late: "На сегодня приём ставок закрыт в 20:00. Приходи завтра утром.", gm_wait: "Твой ответ: {d} от {p}. Итог в 20:00.",
     gm_win: "Угадал! Было {p}, в 20:00 стало {c}.", gm_lose: "Не угадал. Было {p}, в 20:00 стало {c}.",
     gm_you: "Ты", gm_bot: "Бот", gm_streak: "серия", gm_note: "Без денег, только счёт. Результаты хранятся на твоём телефоне.",
+    rk_title: "Градусник риска · BTC", rk_calm: "Спокойно", rk_warm: "Нагревается", rk_hot: "Перегрет", rk_crowd: "Толпа",
+    rk_side_long: "Под ударом лонги: толпа в лонгах, резкий спуск может выбить их каскадом.", rk_side_short: "Под ударом шорты: толпа в шортах, резкий рост может выбить их каскадом.", rk_side_none: "Перекоса толпы нет.",
+    rk_note: "Считается из фандинга, перекоса толпы и роста открытого интереса. Индикатор, не сигнал.",
+    tw_title: "Двойник рынка · BTC", tw_load: "Ищу похожие моменты в истории…", tw_res: "В {u} из 10 похожих случаев BTC через 24 ч был выше · медиана {m}",
+    tw_range: "Разброс: от {lo} до {hi}. Поиск по {days} дням часовых свечей.", tw_note: "Берём форму последних 48 часов и ищем 10 самых похожих моментов в прошлом. Это история, не прогноз.",
+    tw_now: "последние 48 ч", tw_next: "что было дальше (24 ч)", cd_btn: "Карточка дня для X", cd_wait: "Собираю картинку…",
+    lqa_bt: "Проверка за 12 мес. (6 монет): магнит против случайности {e} п.п. · {r}", lqa_bt_pass: "прошёл", lqa_bt_fail: "не прошёл, пока это просто карта",
+    lqa_bt_wait: "Проверка на истории за 12 месяцев идёт.", dc_exp: "Эксперимент: магнит на истории пока не лучше случайности.",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -159,6 +167,14 @@ const I18N = {
     gm_late: "Today's round closed at 20:00. Come back tomorrow morning.", gm_wait: "Your call: {d} from {p}. Result at 20:00.",
     gm_win: "You got it! It was {p}, at 20:00 it's {c}.", gm_lose: "Missed. It was {p}, at 20:00 it's {c}.",
     gm_you: "You", gm_bot: "Bot", gm_streak: "streak", gm_note: "No money, just a score. Results are stored on your phone.",
+    rk_title: "Risk meter · BTC", rk_calm: "Calm", rk_warm: "Heating up", rk_hot: "Overheated", rk_crowd: "Crowd",
+    rk_side_long: "Longs at risk: the crowd is long, a sharp drop can wipe them out in a cascade.", rk_side_short: "Shorts at risk: the crowd is short, a sharp pump can wipe them out in a cascade.", rk_side_none: "No crowd skew.",
+    rk_note: "Built from funding, crowd skew and open interest growth. An indicator, not a signal.",
+    tw_title: "Market twin · BTC", tw_load: "Searching history for similar moments…", tw_res: "In {u} of 10 similar cases BTC was higher 24h later · median {m}",
+    tw_range: "Range: {lo} to {hi}. Searched {days} days of 1h candles.", tw_note: "Takes the shape of the last 48 hours and finds the 10 closest moments in the past. History, not a forecast.",
+    tw_now: "last 48h", tw_next: "what came next (24h)", cd_btn: "Card of the day for X", cd_wait: "Building the picture…",
+    lqa_bt: "12-month test (6 coins): magnet vs chance {e} pp · {r}", lqa_bt_pass: "passed", lqa_bt_fail: "failed, for now it is just a map",
+    lqa_bt_wait: "The 12-month history test is running.", dc_exp: "Experiment: on history the magnet is not better than chance yet.",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -1413,7 +1429,7 @@ function curve3D(cv) {
 }
 
 function renderSignals() {
-  dailyCall().then(gameCard);
+  riskCard(); dailyCall().then(gameCard).then(twinCard); dayCardBtn();
   $("setups-title").textContent = t("setups_title");
   $("setups-explain").textContent = t("setups_explain");
   const su = SU(), rr = (v, d = 2) => (v == null ? "—" : sgn(v, d) + "R");
@@ -2450,6 +2466,16 @@ async function lqPulse(sym, key) {
   box.hidden = false;
 }
 
+const BT = { at: 0, d: null };
+async function btLoad() {
+  if (Date.now() - BT.at > 10 * 60 * 1000) {
+    try { const r = await fetch("magnet_bt.json?" + Date.now()); BT.d = r.ok ? await r.json() : null; } catch (e) { BT.d = null; }
+    BT.at = Date.now();
+  }
+  return BT.d;
+}
+const btLine = (b) => (b ? `<p class="btline ${b.pass ? "pass" : "fail"}">${b.pass ? "✅" : "⚠️"} ${esc(t("lqa_bt", { e: (b.oos.edge >= 0 ? "+" : "−") + Math.abs(b.oos.edge).toFixed(1), r: t(b.pass ? "lqa_bt_pass" : "lqa_bt_fail") }))}</p>` : "");
+
 /** Magnet track record (site/magnet.json, written hourly by magnet.py): how often price reached the called cluster
  *  within 24h, next to how often the cluster on the other side was reached (baseline). */
 async function lqAcc(sym, key) {
@@ -2472,7 +2498,9 @@ async function lqAcc(sym, key) {
       + (c ? `<p class="accnote">${esc(t("lqa_coin", { c: coin, p: pct(c.hits, c.n), h: c.hits, n: c.n }))}</p>` : "")
       + `<p class="accnote muted">${esc(t("lqa_open", { n: d.open || 0 }))}</p>`;
   }
-  box.innerHTML = `<div class="pk">${esc(t("lqa_title"))}</div>${body}`;
+  const bt = await btLoad();
+  if (S.lqKey !== key) return;
+  box.innerHTML = `<div class="pk">${esc(t("lqa_title"))}</div>${body}${btLine(bt)}`;
   box.hidden = false;
 }
 
@@ -2489,6 +2517,7 @@ async function dailyCall() {
     box.innerHTML = `<div class="dcall"><div class="dct">${esc(t("dc_title"))}</div><p class="dcs">${esc(t("dc_first"))}</p></div>`;
     return;
   }
+  const bt = await btLoad();
   const x = list[0], money = (v) => "$" + Math.round(v).toLocaleString("en-US");
   const head = x.dir === "eq" ? t("dc_eq") : t(x.dir === "up" ? "dc_up" : "dc_dn", { p: money(x.target), pc: ((x.target / x.price - 1) * 100).toFixed(1) });
   const st = { open: ["⏳", t("dc_open")], hit: ["✅", t("dc_hit")], miss: ["❌", t("dc_miss")], none: ["⚖️", t("dc_none")] }[x.status] || ["", ""];
@@ -2498,7 +2527,7 @@ async function dailyCall() {
     <div class="dch">${x.dir === "up" ? "🧲⬆" : x.dir === "dn" ? "🧲⬇" : "⚖️"} ${esc(head)}</div>
     <div class="dcs">${esc(t("dc_from", { p: money(x.price) }))} · ${st[0]} ${esc(st[1])}</div>
     <div class="dcf"><span class="dots">${dots}</span><span>${esc(score)}</span></div>
-    <a class="dcl" href="#liq">${esc(t("dc_more"))}</a></div>`;
+    ${bt && !bt.pass ? `<p class="gmn">${esc(t("dc_exp"))}</p>` : ""}<a class="dcl" href="#liq">${esc(t("dc_more"))}</a></div>`;
 }
 
 /* ---------- Live liquidations + whale trades (Binance USDS-M public stream, /market route) ---------- */
@@ -2608,6 +2637,162 @@ document.addEventListener("click", async (e) => {
   g.hist.push({ date: today, dir: b.dataset.gm, price: p, t: Date.now() }); g.hist = g.hist.slice(-200); gmSave(g);
   track("game"); gameCard();
 });
+
+/* ---------- Risk gauge 0-100 (BTC futures: funding, crowd skew, open interest growth, taker imbalance) ---------- */
+const RK = { at: 0, d: null };
+async function riskData() {
+  if (RK.d && Date.now() - RK.at < 60 * 1000) return RK.d;
+  const H = "https://fapi.binance.com", q = "symbol=BTCUSDT&period=1h";
+  try {
+    const [pr, oi, ls, tk] = await Promise.all([`/fapi/v1/premiumIndex?symbol=BTCUSDT`, `/futures/data/openInterestHist?${q}&limit=25`,
+      `/futures/data/globalLongShortAccountRatio?${q}&limit=1`, `/futures/data/takerlongshortRatio?${q}&limit=1`]
+      .map((u) => fetch(H + u).then((r) => (r.ok ? r.json() : null))));
+    if (!pr || !oi || !oi.length) throw 0;
+    const f = +pr.lastFundingRate * 100, ch = (oi[oi.length - 1].sumOpenInterestValue / oi[0].sumOpenInterestValue - 1) * 100;
+    const L = ls && ls[0] ? +ls[0].longAccount * 100 : 50, k = tk && tk[0] ? +tk[0].buySellRatio : 1;
+    const cl = (v) => Math.max(0, Math.min(100, v));
+    const parts = { f: cl(Math.abs(f) / 0.05 * 100), crowd: cl(Math.abs(L - 50) / 25 * 100), oi: cl(Math.abs(ch) / 10 * 100), tk: cl(Math.abs(k - 1) / 0.5 * 100) };
+    const score = Math.round(parts.f * 0.3 + parts.crowd * 0.3 + parts.oi * 0.3 + parts.tk * 0.1);
+    const side = L >= 55 || f > 0.02 ? "long" : L <= 45 || f < -0.005 ? "short" : "none";
+    RK.d = { score, parts, f, ch, L, k, side }; RK.at = Date.now();
+  } catch (e) { RK.d = null; }
+  return RK.d;
+}
+const riskZone = (s) => (s < 30 ? "calm" : s < 60 ? "warm" : "hot");
+function gaugeSvg(s, w = 220) {
+  const a = Math.PI * (1 - s / 100), x = 110 + 82 * Math.cos(a), y = 105 - 82 * Math.sin(a);
+  return `<svg viewBox="0 0 220 120" width="${w}" class="rgsvg"><defs><linearGradient id="rgg" x1="0" x2="1"><stop offset="0" stop-color="#3dffa0"/><stop offset=".5" stop-color="#ffd23d"/><stop offset="1" stop-color="#ff3d6e"/></linearGradient>
+    <filter id="rgb"><feGaussianBlur stdDeviation="3"/></filter></defs>
+    <path d="M18 105 A92 92 0 0 1 202 105" fill="none" stroke="url(#rgg)" stroke-width="14" stroke-linecap="round" opacity=".35" filter="url(#rgb)"/>
+    <path d="M18 105 A92 92 0 0 1 202 105" fill="none" stroke="url(#rgg)" stroke-width="10" stroke-linecap="round"/>
+    <line x1="110" y1="105" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="110" cy="105" r="8" fill="#fff"/></svg>`;
+}
+async function riskCard() {
+  const box = $("sig-risk"); if (!box) return;
+  const d = await riskData();
+  if (!d) { box.innerHTML = ""; return; }
+  const z = riskZone(d.score), sg = (v, k) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(k);
+  box.innerHTML = `<div class="risk ${z}"><div class="dct">🌡 ${esc(t("rk_title"))}</div>
+    <div class="rkrow">${gaugeSvg(d.score, 150)}<div><b class="rkn">${d.score}</b><span class="rkz">${esc(t("rk_" + z))}</span>
+    <p class="rks">${esc(t("rk_side_" + d.side))}</p></div></div>
+    <div class="rkp"><span>${esc(t("lqp_fund"))} <b>${sg(d.f, 4)}%</b></span><span>${esc(t("rk_crowd"))} <b>${Math.round(d.L)}% ${esc(t("lqp_long"))}</b></span><span>OI 24h <b>${sg(d.ch, 1)}%</b></span></div>
+    <p class="gmn">${esc(t("rk_note"))}</p></div>`;
+}
+
+/* ---------- Market twin: the 10 past BTC moments whose last 48 hours looked most like now, and what came next ---------- */
+const TW = { at: 0, d: null };
+async function twinData() {
+  if (TW.d && Date.now() - TW.at < 15 * 60 * 1000) return TW.d;
+  let rows = [], end = Date.now();
+  for (let k = 0; k < 6; k++) {
+    let got = null;
+    for (const h of [S.host, "https://data-api.binance.vision", "https://api.binance.com"].filter(Boolean)) {
+      try { const r = await fetch(`${h}/api/v3/klines?symbol=BTCUSDT&interval=1h&limit=1000&endTime=${end}`); if (r.ok) { got = await r.json(); break; } } catch (e) { /* next */ }
+    }
+    if (!got || !got.length) break;
+    rows = got.concat(rows); end = got[0][0] - 1;
+  }
+  if (rows.length < 1500) return null;
+  const C = rows.map((k) => Math.log(+k[4])), T = rows.map((k) => k[0]), n = C.length - 1, L = 48, F = 24;
+  const z = (a) => { const m = a.reduce((s, v) => s + v, 0) / a.length, sd = Math.sqrt(a.reduce((s, v) => s + (v - m) ** 2, 0) / a.length) || 1; return a.map((v) => (v - m) / sd); };
+  const cur = z(C.slice(n - L, n + 1)), cand = [];
+  for (let i = L; i + F <= n - 72; i++) {
+    const w = z(C.slice(i - L, i + 1)); let s = 0;
+    for (let j = 0; j <= L; j++) s += (w[j] - cur[j]) ** 2;
+    cand.push([s, i]);
+  }
+  cand.sort((a, b) => a[0] - b[0]);
+  const pick = [];
+  for (const [s, i] of cand) { if (pick.every((p) => Math.abs(p.i - i) >= 24)) pick.push({ i, s }); if (pick.length === 10) break; }
+  const an = pick.map((p) => ({ t: T[p.i], fut: Array.from({ length: F + 1 }, (_, k) => (Math.exp(C[p.i + k] - C[p.i]) - 1) * 100),
+    past: Array.from({ length: L + 1 }, (_, k) => (Math.exp(C[p.i - L + k] - C[p.i]) - 1) * 100) }));
+  const ends = an.map((a) => a.fut[F]).sort((a, b) => a - b), med = (ends[4] + ends[5]) / 2;
+  const now = Array.from({ length: L + 1 }, (_, k) => (Math.exp(C[n - L + k] - C[n]) - 1) * 100);
+  TW.d = { an, now, med, up: ends.filter((v) => v > 0).length, lo: ends[0], hi: ends[9], days: Math.round(rows.length / 24) }; TW.at = Date.now();
+  return TW.d;
+}
+async function twinCard() {
+  const box = $("sig-twin"); if (!box) return;
+  if (!TW.d) box.innerHTML = `<div class="twin"><div class="dct">👯 ${esc(t("tw_title"))}</div><p class="dcs">${esc(t("tw_load"))}</p></div>`;
+  let d = null; try { d = await twinData(); } catch (e) { d = null; }
+  if (!d) { box.innerHTML = ""; return; }
+  const sg = (v) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(1) + "%";
+  box.innerHTML = `<div class="twin ${d.med >= 0 ? "up" : "dn"}"><div class="dct">👯 ${esc(t("tw_title"))}</div>
+    <canvas id="tw-cv"></canvas>
+    <div class="dch">${esc(t("tw_res", { u: d.up, m: sg(d.med) }))}</div>
+    <p class="dcs">${esc(t("tw_range", { lo: sg(d.lo), hi: sg(d.hi), days: d.days }))}</p>
+    <p class="gmn">${esc(t("tw_note"))}</p></div>`;
+  const cv = $("tw-cv"), w = cv.clientWidth || 320, h = 150, dpr = window.devicePixelRatio || 1;
+  cv.width = w * dpr; cv.height = h * dpr; cv.style.height = h + "px";
+  const g = cv.getContext("2d"); g.scale(dpr, dpr);
+  const all = d.now.concat(...d.an.map((a) => a.fut)), mn = Math.min(...all), mx = Math.max(...all);
+  const X = (k) => 8 + (k / 72) * (w - 16), Y = (v) => 10 + (1 - (v - mn) / (mx - mn || 1)) * (h - 20);
+  g.strokeStyle = "rgba(255,255,255,.15)"; g.setLineDash([3, 4]); g.beginPath(); g.moveTo(X(48), 4); g.lineTo(X(48), h - 4); g.moveTo(8, Y(0)); g.lineTo(w - 8, Y(0)); g.stroke(); g.setLineDash([]);
+  for (const a of d.an) {
+    const up = a.fut[24] >= 0; g.strokeStyle = up ? "rgba(61,255,160,.55)" : "rgba(255,77,125,.55)"; g.lineWidth = 1.3;
+    g.beginPath(); a.fut.forEach((v, k) => (k ? g.lineTo(X(48 + k), Y(v)) : g.moveTo(X(48), Y(v)))); g.stroke();
+  }
+  g.shadowColor = "#22e3ff"; g.shadowBlur = 10; g.strokeStyle = "#22e3ff"; g.lineWidth = 2.6;
+  g.beginPath(); d.now.forEach((v, k) => (k ? g.lineTo(X(k), Y(v)) : g.moveTo(X(k), Y(v)))); g.stroke(); g.shadowBlur = 0;
+  g.fillStyle = "rgba(220,225,255,.6)"; g.font = "10px system-ui"; g.fillText(t("tw_now"), 10, h - 6); g.fillText(t("tw_next"), X(49), h - 6);
+}
+
+/* ---------- Card of the day: one 1080x1350 picture for X (risk, call of the day, twin, game score) ---------- */
+async function dayCard() {
+  const W = 1080, Hh = 1350, cv = document.createElement("canvas"); cv.width = W; cv.height = Hh;
+  const g = cv.getContext("2d");
+  const bg = g.createLinearGradient(0, 0, W, Hh); bg.addColorStop(0, "#0a0520"); bg.addColorStop(.55, "#120a3a"); bg.addColorStop(1, "#04131f");
+  g.fillStyle = bg; g.fillRect(0, 0, W, Hh);
+  for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(${i % 2 ? "255,63,180" : "34,227,255"},${Math.random() * .25})`; g.beginPath(); g.arc(Math.random() * W, Math.random() * Hh, Math.random() * 3 + 1, 0, 7); g.fill(); }
+  g.strokeStyle = "rgba(139,92,255,.18)"; g.lineWidth = 1;
+  for (let x = 0; x <= W; x += 60) { g.beginPath(); g.moveTo(x, 900); g.lineTo(W / 2 + (x - W / 2) * 2.2, Hh); g.stroke(); }
+  for (let y = 900; y <= Hh; y += 45) { g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); }
+  const txt = (s, x, y, sz, col = "#fff", wt = 800, al = "left") => { g.font = `${wt} ${sz}px system-ui, -apple-system, sans-serif`; g.fillStyle = col; g.textAlign = al; g.fillText(s, x, y); };
+  const glow = (c, b) => { g.shadowColor = c; g.shadowBlur = b; };
+  const day = new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
+  glow("#ff2fa0", 30); txt("MELLER BOT", 70, 120, 64, "#fff", 900); g.shadowBlur = 0;
+  txt("Daily card · " + day, 70, 170, 32, "rgba(220,225,255,.75)", 600);
+  const price = await gmPrice();
+  if (price) { const gr = g.createLinearGradient(70, 0, 800, 0); gr.addColorStop(0, "#ff8a3d"); gr.addColorStop(.5, "#ff2fa0"); gr.addColorStop(1, "#22e3ff");
+    glow("#ff2fa0", 25); txt("BTC $" + Math.round(price).toLocaleString("en-US"), 70, 290, 96, gr, 900); g.shadowBlur = 0; }
+  const box = (y, h, col) => { g.fillStyle = "rgba(10,12,35,.75)"; g.strokeStyle = col; g.lineWidth = 3; glow(col, 18); g.beginPath(); g.roundRect(60, y, W - 120, h, 28); g.fill(); g.stroke(); g.shadowBlur = 0; };
+  const rk = await riskData();
+  box(340, 250, rk ? { calm: "#3dffa0", warm: "#ffd23d", hot: "#ff3d6e" }[riskZone(rk.score)] : "#8b5cff");
+  txt("RISK METER", 100, 395, 30, "rgba(220,225,255,.7)", 800);
+  if (rk) {
+    const img = new Image(); img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(gaugeSvg(rk.score, 360).replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" '));
+    await new Promise((r) => { img.onload = r; img.onerror = r; }); try { g.drawImage(img, 620, 400, 330, 180); } catch (e) { /* skip */ }
+    txt(rk.score + "/100", 100, 490, 90, "#fff", 900);
+    txt({ calm: "Calm", warm: "Heating up", hot: "Overheated" }[riskZone(rk.score)] + (rk.side !== "none" ? ` · ${rk.side}s at risk` : ""), 100, 550, 34, "rgba(220,225,255,.9)", 700);
+  }
+  const dc = LQ.acc && LQ.acc.d && LQ.acc.d.daily && LQ.acc.d.daily[0];
+  box(620, 170, dc && dc.dir === "up" ? "#3dffa0" : dc && dc.dir === "dn" ? "#ff4d7d" : "#8b5cff");
+  txt("BOT CALL OF THE DAY", 100, 675, 30, "rgba(220,225,255,.7)", 800);
+  txt(!dc ? "No call yet" : dc.dir === "eq" ? "Balanced: no call today" : `${dc.dir === "up" ? "Up" : "Down"} to $${Math.round(dc.target).toLocaleString("en-US")}` + (dc.status === "hit" ? "  ✓ hit" : dc.status === "miss" ? "  ✗ miss" : ""), 100, 750, 52, "#fff", 900);
+  const tw = TW.d;
+  box(820, 170, tw && tw.med >= 0 ? "#3dffa0" : "#ff4d7d");
+  txt("MARKET TWIN · 10 closest past moments", 100, 875, 30, "rgba(220,225,255,.7)", 800);
+  txt(tw ? `${tw.up}/10 went up next 24h · median ${tw.med >= 0 ? "+" : "−"}${Math.abs(tw.med).toFixed(1)}%` : "—", 100, 950, 46, "#fff", 900);
+  const gm = gmLoad(), done = gm.hist.filter((h) => h.res != null);
+  box(1020, 150, "#22e3ff");
+  txt("YOU VS THE BOT", 100, 1075, 30, "rgba(220,225,255,.7)", 800);
+  txt(done.length ? `You ${done.filter((h) => h.res).length}/${done.length}` : "Play today: higher or lower by 20:00?", 100, 1135, 46, "#fff", 900);
+  txt("paper data · not financial advice · alex198514.github.io/meller-bot", W / 2, 1290, 26, "rgba(220,225,255,.55)", 600, "center");
+  return new Promise((r) => cv.toBlob(r, "image/png"));
+}
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("#day-card"); if (!b) return;
+  b.disabled = true; b.textContent = t("cd_wait");
+  try {
+    const blob = await dayCard(), name = "meller-bot-" + gmToday() + ".png", file = new File([blob], name, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) await navigator.share({ files: [file] }).catch(() => {});
+    else { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+    track("daycard");
+  } catch (err) { /* nothing */ }
+  b.disabled = false; b.textContent = "📸 " + t("cd_btn");
+});
+function dayCardBtn() { const box = $("sig-card"); if (box) box.innerHTML = `<button type="button" class="daycard" id="day-card">📸 ${esc(t("cd_btn"))}</button>`; }
 
 const hexRgb = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16)).join(",");
 

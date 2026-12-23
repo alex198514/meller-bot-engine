@@ -784,3 +784,26 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .gms b { color: #fff; }
 .game .dots { margin-top: 8px; }
 .gmn { margin: 8px 0 0; font-size: 11px; color: rgba(225,230,255,.5); }
+/* risk meter, market twin, card of the day (v51) */
+.risk, .twin { margin: 0 0 12px; padding: 14px; border-radius: 16px; background: #070b1d; color: #fff;
+  box-shadow: 0 0 0 1.5px rgba(140,90,255,0.5), 0 0 18px rgba(140,90,255,0.2); }
+.risk.calm { box-shadow: 0 0 0 1.5px #3dffa0, 0 0 18px rgba(61,255,160,.3); }
+.risk.warm { box-shadow: 0 0 0 1.5px #ffd23d, 0 0 18px rgba(255,210,61,.3); }
+.risk.hot { box-shadow: 0 0 0 1.5px #ff3d6e, 0 0 20px rgba(255,61,110,.4); }
+.rkrow { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.rgsvg { flex: none; }
+.rkn { display: block; font-size: 40px; font-weight: 900; line-height: 1; }
+.rkz { font-size: 15px; font-weight: 800; }
+.risk.calm .rkz { color: #3dffa0; } .risk.warm .rkz { color: #ffd23d; } .risk.hot .rkz { color: #ff6b8e; }
+.rks { margin: 6px 0 0; font-size: 12.5px; line-height: 1.35; color: rgba(225,230,255,.85); }
+.rkp { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 12px; color: rgba(225,230,255,.75); }
+.rkp b { color: #fff; }
+.twin.up { box-shadow: 0 0 0 1.5px #3dffa0, 0 0 18px rgba(61,255,160,.25); }
+.twin.dn { box-shadow: 0 0 0 1.5px #ff4d7d, 0 0 18px rgba(255,77,125,.25); }
+#tw-cv { display: block; width: 100%; margin: 8px 0 2px; }
+.twin .dch { font-size: 16px; }
+.daycard { width: 100%; margin: 0 0 12px; padding: 13px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; font-weight: 900; color: #fff; cursor: pointer;
+  background: linear-gradient(90deg,#ff8a3d,#ff2fa0 45%,#8b5cff 75%,#22e3ff); box-shadow: 0 0 18px rgba(255,47,160,.45); }
+.daycard:disabled { opacity: .6; }
+.btline { margin: 8px 0 0; font-size: 12.5px; font-weight: 700; }
+.btline.pass { color: #3dffa0; } .btline.fail { color: #ffb36b; }
