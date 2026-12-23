@@ -830,3 +830,12 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .gms { margin-top: 7px; }
 .gylink { display: block; margin: 18px 0 4px; padding: 12px 14px; border-radius: 14px; background: #0b0b14; color: #e8e8f5; font-weight: 800; font-size: 14px; text-decoration: none;
   box-shadow: 0 0 0 1px rgba(255,255,255,.12); }
+/* heatmap + bubbles redesign (v54) */
+.heat { background: #090c16 !important; border: 0 !important; box-shadow: 0 6px 24px rgba(0,0,0,.25); }
+.ht { border: 0 !important; border-radius: 7px; gap: 2px; text-shadow: 0 1px 3px rgba(0,0,0,.45);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 -10px 18px rgba(0,0,0,.12); transition: background .4s, filter .15s; }
+.ht img { display: block; margin-bottom: 3px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.45)); }
+.ht b { font-weight: 900; letter-spacing: .01em; }
+.ht span { font-weight: 800; opacity: .95; }
+.ht:hover { filter: brightness(1.15); }
+.bubble-box { background: radial-gradient(120% 80% at 50% 0%, #141a36 0%, #070a16 55%, #04050c 100%); border-radius: 18px 18px 0 0; }

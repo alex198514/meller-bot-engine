@@ -870,11 +870,10 @@ function squarify(items, x, y, w, h) {
 
 /** Tile colour: from the card colour towards green / red, stronger for bigger moves (full at the period's scale). */
 function heatColor(ch) {
-  const P = PAL();
-  if (ch == null) return P.heatNone;
-  const a = 0.18 + 0.82 * Math.min(1, Math.abs(ch) / PERIOD_SCALE[B.period]);
-  const base = P.heatBase, to = ch >= 0 ? P.heatUp : P.heatDown;
-  return "rgb(" + base.map((v, i) => Math.round(v + (to[i] - v) * a)).join(",") + ")";
+  if (ch == null) return "rgb(42,47,60)";
+  const k = Math.pow(Math.min(1, Math.abs(ch) / PERIOD_SCALE[B.period]), 0.75);
+  const [lo, hi] = ch >= 0 ? [[22, 64, 48], [18, 196, 110]] : [[78, 28, 38], [232, 48, 72]];
+  return "rgb(" + lo.map((v, i) => Math.round(v + (hi[i] - v) * k)).join(",") + ")";
 }
 
 const pctText = (ch) => (ch == null ? "—" : (ch >= 0 ? "+" : "−") + Math.abs(ch).toFixed(Math.abs(ch) < 10 ? 2 : 1) + "%");
@@ -906,7 +905,7 @@ function renderHeat() {
   box.innerHTML = squarify(items, 0, 0, iw, ih).map((r) => {
     const sym = r.it.sym;
     H.rects[sym] = r;
-    return `<div class="ht" role="listitem" data-sym="${esc(sym)}" style="left:${r.x.toFixed(2)}px;top:${r.y.toFixed(2)}px;width:${r.w.toFixed(2)}px;height:${r.h.toFixed(2)}px"></div>`;
+    return `<div class="ht" role="listitem" data-sym="${esc(sym)}" style="left:${(r.x + 1.5).toFixed(2)}px;top:${(r.y + 1.5).toFixed(2)}px;width:${Math.max(1, r.w - 3).toFixed(2)}px;height:${Math.max(1, r.h - 3).toFixed(2)}px"></div>`;
   }).join("");
   for (const sym of syms) heatTile(sym);
 }
@@ -918,18 +917,19 @@ function heatTile(sym) {
   const el = $("heat").querySelector(`.ht[data-sym="${sym}"]`);
   if (!el) return;
   const coin = S.bySym[sym].coin, ch = bubbleChange(sym);
-  el.style.backgroundColor = heatColor(ch);
-  // text: white on strong tiles; on the light theme's pale tiles the dark text colour
-  const strong = ch != null && 0.18 + 0.82 * Math.min(1, Math.abs(ch) / PERIOD_SCALE[B.period]) >= 0.62;
-  el.style.color = S.theme === "dark" || strong ? "#ffffff" : PAL().text;
+  const col = heatColor(ch);
+  if (el.dataset.col !== col) { el.dataset.col = col; el.style.background = `linear-gradient(165deg, rgba(255,255,255,0.16) 0%, rgba(255,255,255,0) 42%, rgba(0,0,0,0.18) 100%), ${col}`; }
+  el.style.color = "#ffffff";
   const pct = pctText(ch);
   el.setAttribute("aria-label", `${coin} ${pct}`);
-  // name size: limited by the tile width (≈0.66 em per letter) and height
-  const fs = Math.min(26, (r.w - 6) / (coin.length * 0.66), r.h * 0.36);
-  if (fs < 8 || r.h < 13) { if (el.innerHTML) el.innerHTML = ""; return; }
-  const ps = Math.max(8, Math.min(fs * 0.78, (r.w - 6) / (pct.length * 0.6)));
-  const both = r.h >= fs * 1.15 + ps * 1.25 + 4 && ps >= 8 && (r.w - 6) >= pct.length * 0.6 * 8;
-  const html = `<b style="font-size:${fs.toFixed(1)}px">${esc(coin)}</b>${both ? `<span style="font-size:${ps.toFixed(1)}px">${pct}</span>` : ""}`;
+  const w = r.w - 3, h = r.h - 3;
+  const fs = Math.min(30, (w - 8) / (coin.length * 0.66), h * 0.3);
+  if (fs < 8 || h < 13) { if (el.innerHTML) el.innerHTML = ""; return; }
+  const ps = Math.max(8, Math.min(fs * 0.72, (w - 8) / (pct.length * 0.6)));
+  const both = h >= fs * 1.15 + ps * 1.25 + 4 && ps >= 8 && (w - 8) >= pct.length * 0.6 * 8;
+  const tk = ticker(sym), is = Math.min(44, w * 0.34, h * 0.3);
+  const logo = ICONS.has(tk) && both && is >= 18 && h >= fs * 1.15 + ps * 1.25 + is + 10;
+  const html = `${logo ? `<img src="icons/${tk}.svg" alt="" style="width:${is.toFixed(0)}px;height:${is.toFixed(0)}px">` : ""}<b style="font-size:${fs.toFixed(1)}px">${esc(coin)}</b>${both ? `<span style="font-size:${ps.toFixed(1)}px">${pct}</span>` : ""}`;
   if (el.innerHTML !== html) el.innerHTML = html;
 }
 
@@ -1094,48 +1094,76 @@ function stepBubbles(dt, drift) {
   }
 }
 
+/* coin logos for the canvas bubbles (icons/*.svg), loaded once */
+const BI = { img: {}, ver: 0 };
+function bubbleIcon(sym) {
+  const tk = ticker(sym);
+  if (!ICONS.has(tk)) return null;
+  let im = BI.img[tk];
+  if (!im) { im = BI.img[tk] = new Image(); im.onload = () => { BI.ver++; }; im.src = `icons/${tk}.svg`; }
+  return im.complete && im.naturalWidth ? im : null;
+}
+const rgbaA = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a.toFixed(3)})`;
+/** One bubble drawn once into its own small canvas (glass sphere, glowing rim, logo, ticker, %); redrawn only when
+ *  its size, colour step, % text, logo or ring change, so the 60 fps loop only copies pictures. */
+function bubbleSprite(n, r, ch, a, gold) {
+  const pad = 12, dpr = B.dpr, d = (r + pad) * 2, oc = document.createElement("canvas");
+  oc.width = oc.height = Math.ceil(d * dpr);
+  const c = oc.getContext("2d"); c.scale(dpr, dpr);
+  const cx = r + pad, cy = r + pad;
+  const col = ch == null ? [150, 160, 185] : ch >= 0 ? [40, 230, 120] : [255, 60, 95];
+  const k = 0.35 + 0.65 * a;
+  c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI);
+  c.shadowColor = rgbaA(col, 0.35 + 0.45 * k); c.shadowBlur = 4 + 12 * k;
+  c.fillStyle = "#0a0e1c"; c.fill(); c.shadowBlur = 0;
+  const g = c.createRadialGradient(cx, cy + r * 0.1, r * 0.1, cx, cy, r);
+  g.addColorStop(0, rgbaA(col, 0.04)); g.addColorStop(0.55, rgbaA(col, 0.12 + 0.16 * k));
+  g.addColorStop(0.85, rgbaA(col, 0.38 + 0.32 * k)); g.addColorStop(1, rgbaA(col, 0.75 + 0.25 * k));
+  c.fillStyle = g; c.fill();
+  c.save(); c.clip();
+  const hx = cx - r * 0.32, hy = cy - r * 0.42, hg = c.createRadialGradient(hx, hy, 0, hx, hy, r * 0.62);
+  hg.addColorStop(0, "rgba(255,255,255,0.42)"); hg.addColorStop(0.5, "rgba(255,255,255,0.08)"); hg.addColorStop(1, "rgba(255,255,255,0)");
+  c.fillStyle = hg; c.fillRect(cx - r, cy - r, 2 * r, 2 * r);
+  const bg = c.createLinearGradient(0, cy + r * 0.4, 0, cy + r);
+  bg.addColorStop(0, rgbaA(col, 0)); bg.addColorStop(1, rgbaA(col, 0.35));
+  c.fillStyle = bg; c.fillRect(cx - r, cy, 2 * r, r);
+  c.restore();
+  c.beginPath(); c.arc(cx, cy, r - 0.5, 0, 2 * Math.PI);
+  c.lineWidth = Math.max(1.4, r * 0.05); c.strokeStyle = rgbaA(col, 0.7 + 0.3 * k); c.stroke();
+  if (gold) { c.beginPath(); c.arc(cx, cy, r + 4, 0, 2 * Math.PI); c.lineWidth = 2; c.setLineDash([5, 4]); c.strokeStyle = "#f5b942"; c.stroke(); c.setLineDash([]); }
+  c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff";
+  c.shadowColor = "rgba(0,0,0,0.6)"; c.shadowBlur = 3;
+  const pct = ch == null ? "" : (ch >= 0 ? "+" : "−") + Math.abs(ch).toFixed(Math.abs(ch) < 10 ? 1 : 0) + "%";
+  const fit = (txt, fs, wt, maxW) => { c.font = `${wt} ${fs}px Manrope, system-ui, sans-serif`; const w = c.measureText(txt).width; if (w > maxW) { fs *= maxW / w; c.font = `${wt} ${fs}px Manrope, system-ui, sans-serif`; } return fs; };
+  const im = r >= 20 ? bubbleIcon(n.sym) : null;
+  if (r >= 20) {
+    const is = r * 0.46, iy = cy - r * 0.36;
+    c.shadowBlur = 6;
+    if (im) c.drawImage(im, cx - is / 2, iy - is / 2, is, is);
+    else { c.beginPath(); c.arc(cx, iy, is / 2, 0, 2 * Math.PI); c.fillStyle = rgbaA(col, 0.9); c.fill();
+      c.fillStyle = "#fff"; fit(n.coin[0], is * 0.6, 900, is); c.fillText(n.coin[0], cx, iy + 1); }
+    c.fillStyle = "#fff"; fit(n.coin, r * 0.32, 900, r * 1.5); c.fillText(n.coin, cx, cy + r * 0.12);
+    if (pct) { c.fillStyle = "rgba(255,255,255,0.92)"; fit(pct, r * 0.27, 800, r * 1.45); c.fillText(pct, cx, cy + r * 0.47); }
+  } else if (r >= 11) {
+    fit(n.coin, r * 0.5, 900, r * 1.6); c.fillText(n.coin, cx, cy - (pct && r >= 15 ? r * 0.2 : 0));
+    if (pct && r >= 15) { fit(pct, r * 0.36, 800, r * 1.6); c.fillText(pct, cx, cy + r * 0.38); }
+  }
+  return { cv: oc, pad, key: "", im: !!im };
+}
+
 function drawBubbles() {
   const cv = $("bubbles"), ctx = cv.getContext("2d");
   ctx.setTransform(B.dpr, 0, 0, B.dpr, 0, 0);
   ctx.clearRect(0, 0, B.w, B.h);
   const scale = PERIOD_SCALE[B.period], near = S.data.rules.near_pct;
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
   for (const n of B.nodes) {
     const ch = bubbleChange(n.sym);
     const a = ch == null ? 0 : Math.min(1, Math.abs(ch) / scale);
-    const P = PAL(), [f0, f1, f2, f3] = P.bubbleFill;
-    const rgb = ch == null ? P.noneRgb : ch >= 0 ? P.upRgb : P.downRgb;
-    const g = ctx.createRadialGradient(n.x - n.r * 0.3, n.y - n.r * 0.35, n.r * 0.1, n.x, n.y, n.r);
-    g.addColorStop(0, `rgba(${rgb},${(f0 + f1 * a).toFixed(3)})`);
-    g.addColorStop(1, `rgba(${rgb},${(f2 + f3 * a).toFixed(3)})`);
-    ctx.beginPath();
-    ctx.arc(n.x, n.y, n.r, 0, 2 * Math.PI);
-    ctx.fillStyle = g;
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = `rgba(${rgb},${(0.3 + 0.6 * a).toFixed(3)})`;
-    ctx.stroke();
-    if (dist(n.sym) <= near) {                                 // close to its breakout level
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r + 3, 0, 2 * Math.PI);
-      ctx.lineWidth = 2;
-      ctx.strokeStyle = P.gold;
-      ctx.stroke();
-    }
-    const showPct = ch != null && n.r >= 20;
-    let fs = Math.max(9, Math.min(20, n.r * (showPct ? 0.4 : 0.5)));
-    ctx.font = `800 ${fs}px Manrope, system-ui, sans-serif`;
-    const w = ctx.measureText(n.coin).width;
-    if (w > 1.6 * n.r) { fs = Math.max(7, fs * 1.6 * n.r / w); ctx.font = `800 ${fs}px Manrope, system-ui, sans-serif`; }
-    ctx.fillStyle = P.bubbleText;
-    ctx.fillText(n.coin, n.x, showPct ? n.y - fs * 0.45 : n.y);
-    if (showPct) {
-      const ps = Math.max(8, fs * 0.8);
-      ctx.font = `700 ${ps}px Manrope, system-ui, sans-serif`;
-      ctx.fillStyle = P.bubbleText2;
-      ctx.fillText((ch >= 0 ? "+" : "−") + Math.abs(ch).toFixed(Math.abs(ch) < 10 ? 1 : 0) + "%", n.x, n.y + fs * 0.65);
-    }
+    const r = Math.max(4, Math.round(n.r)), gold = dist(n.sym) <= near;
+    const key = `${r}|${ch == null ? "n" : ch >= 0 ? "u" : "d"}${Math.round(a * 8)}|${ch == null ? "" : ch.toFixed(Math.abs(ch) < 10 ? 1 : 0)}|${gold}|${BI.ver}|${B.dpr}`;
+    if (!n.spr || n.spr.key !== key) { n.spr = bubbleSprite(n, r, ch, a, gold); n.spr.key = key; }
+    const half = r + n.spr.pad;
+    ctx.drawImage(n.spr.cv, n.x - half, n.y - half, half * 2, half * 2);
   }
 }
 
