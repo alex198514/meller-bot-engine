@@ -10,7 +10,10 @@ Every watch run (hourly) this script:
    it also checks whether the cluster on the other side was touched in the same 24h.
 4. Writes site/magnet.json (published with the app) with the hit rate, the baseline and the latest calls.
 
-It changes no strategy, places no orders and sends no pushes. Usage: python3 -u magnet.py
+5. Info push (ntfy): when BTC is within 0.5% of a big cluster, one push per cluster per 12h (paper/magnet_push.json).
+   Labelled "info, not a trade signal".
+
+It changes no strategy and places no orders. Usage: python3 -u magnet.py
 """
 
 import calendar
@@ -29,6 +32,8 @@ LOG = "paper/magnet_log.json"
 DAILY = "paper/daily_call.json"     # "call of the day": BTC, made at the first run after 07:00 UTC, judged at 19:00 UTC
 DAY_OPEN_H, DAY_CLOSE_H = 7, 19
 OUT = "site/magnet.json"
+PUSH = "paper/magnet_push.json"
+NEAR = 0.005                        # info push when BTC is this close to a big cluster
 START = "2026-12-21"
 
 
@@ -122,6 +127,40 @@ def main():
             print(f"{sym}: call {d} {price} -> {target}")
         except Exception as e:
             print(f"{sym}: skipped ({e})")
+
+    # 1b. info push: BTC close to a big cluster
+    try:
+        rows = klines("BTCUSDT", "15m", 97)[:-1]
+        last, nu, nd = clusters(rows)
+        sent = {}
+        if os.path.exists(PUSH):
+            with open(PUSH) as f:
+                sent = json.load(f)
+        sent = {k: v for k, v in sent.items() if now - v < 48 * HOUR}
+        for side, c in (("up", nu), ("dn", nd)):
+            if not c or c[1] > NEAR:
+                continue
+            key = f"{side}:{round(c[0], -2):.0f}"
+            if now - sent.get(key, 0) < 12 * HOUR:
+                continue
+            who = "шортов" if side == "up" else "лонгов"
+            where = "выше" if side == "up" else "ниже"
+            m = lambda v: f"{v:,.0f}".replace(",", " ")
+            text = (f"BTC ${m(last)}. Крупное скопление ликвидаций {who} на ${m(c[0])} "
+                    f"({c[1] * 100:.2f}% {where}). Если цену туда дотянет, ликвидации могут ускорить движение.\n"
+                    f"Инфо, не сигнал на сделку. Карта: https://alex198514.github.io/meller-bot/#liq")
+            try:
+                from paper import ntfy
+                err = ntfy("🧲 BTC у скопления ликвидаций", text)
+            except Exception as e:
+                err = str(e)
+            print(f"cluster push {key}: {err or 'sent'}")
+            if not err:
+                sent[key] = now
+        with open(PUSH, "w") as f:
+            json.dump(sent, f)
+    except Exception as e:
+        print(f"cluster push skipped ({e})")
 
     # 3. resolve calls whose 24h window has closed
     for c in log:
