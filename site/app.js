@@ -49,6 +49,9 @@ const I18N = {
     sc_f_all: "Все", sc_f_hot: "🔥 Необычные", sc_f_vol: "💥 Объём", sc_f_oi: "📈 OI", sc_f_fund: "💸 Фандинг", sc_f_crowd: "🐑 Толпа",
     sc_c_coin: "Монета", sc_c_fund: "Фандинг", sc_c_oi: "OI 24ч", sc_c_vol: "Объём", sc_c_crowd: "Лонги",
     sc_note: "Фандинг за 8 ч. OI — открытый интерес. Объём — последний час к среднему за сутки. Лонги — доля счетов в лонге. Данные, не сигнал.",
+    dn_title: "Поддержать проект", dn_text: "Бот бесплатный и без рекламы. Если он тебе помог, можно поддержать автора. Это не оплата сигналов: все функции и так открыты всем.",
+    dn_net: "сеть TRC20 (Tron)", dn_copy: "Скопировать адрес", dn_copied: "Скопировано", dn_manual: "Выдели адрес и скопируй вручную",
+    dn_warn: "Отправляй только USDT и только по сети TRC20. Другая монета или сеть — перевод потеряется.", dn_foot: "☕ поддержать",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -195,6 +198,9 @@ const I18N = {
     sc_f_all: "All", sc_f_hot: "🔥 Unusual", sc_f_vol: "💥 Volume", sc_f_oi: "📈 OI", sc_f_fund: "💸 Funding", sc_f_crowd: "🐑 Crowd",
     sc_c_coin: "Coin", sc_c_fund: "Funding", sc_c_oi: "OI 24h", sc_c_vol: "Volume", sc_c_crowd: "Longs",
     sc_note: "Funding per 8h. OI is open interest. Volume: last hour vs the 24h average. Longs: share of accounts that are long. Data, not a signal.",
+    dn_title: "Support the project", dn_text: "The bot is free and has no ads. If it helped you, you can support the author. This is not a payment for signals: everything is already open to everyone.",
+    dn_net: "TRC20 network (Tron)", dn_copy: "Copy address", dn_copied: "Copied", dn_manual: "Select the address and copy it by hand",
+    dn_warn: "Send only USDT and only on the TRC20 network. Another coin or network and the transfer is lost.", dn_foot: "☕ support",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -954,7 +960,29 @@ function renderMacro() {
     + (html || `<p class="hint">${esc(t("macro_none"))}</p>`);
 }
 
+const DONATE_ADDR = "TUVMJrHqoRPhxsWyoeByL1HQF8RpZr3bs3";   // USDT, TRON (TRC20); checked against the QR code
+function renderDonate() {
+  const box = $("donate"); if (!box) return;
+  box.innerHTML = `<div class="dnh">☕ ${esc(t("dn_title"))}</div><p class="dnp">${esc(t("dn_text"))}</p>
+    <div class="dnrow"><img src="donate-qr.png?v=1" alt="QR" width="132" height="132"><div class="dnr">
+      <span class="dnnet">USDT · ${esc(t("dn_net"))}</span><code class="dnaddr">${DONATE_ADDR}</code>
+      <button type="button" class="dncopy" id="dn-copy">📋 ${esc(t("dn_copy"))}</button></div></div>
+    <p class="dnwarn">⚠️ ${esc(t("dn_warn"))}</p>`;
+}
+document.addEventListener("click", async (e) => {
+  if (e.target.closest("#foot-don")) { e.preventDefault(); show("overview"); setTimeout(() => $("donate") && $("donate").scrollIntoView({ behavior: "smooth", block: "center" }), 300); return; }
+  const b = e.target.closest("#dn-copy"); if (!b) return;
+  let ok = false;
+  try { await navigator.clipboard.writeText(DONATE_ADDR); ok = true; } catch (err) {
+    const r = document.createRange(), sel = getSelection(), c = document.querySelector(".dnaddr"); r.selectNodeContents(c); sel.removeAllRanges(); sel.addRange(r);
+    try { ok = document.execCommand("copy"); } catch (err2) { ok = false; } }
+  b.textContent = ok ? "✅ " + t("dn_copied") : t("dn_manual");
+  track("donate_copy");
+  setTimeout(() => { b.textContent = "📋 " + t("dn_copy"); }, 2500);
+});
+
 function renderOverview() {
+  renderDonate();
   if (!B.open) openBubbles(false);
   $("gy-link").textContent = t("gy_link"); $("gy-link").href = "graveyard.html?lang=" + S.lang;
   renderFng();
