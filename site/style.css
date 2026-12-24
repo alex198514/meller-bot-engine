@@ -847,3 +847,14 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .bubbles-overlay .seg button { color: rgba(255,255,255,.65); }
 .bubbles-overlay .seg button.on { background: #2a2a2a; color: #fff; }
 .bubble-box { background: #000 !important; border-radius: 0; }
+/* bubbles like the CryptoBubbles app (v56): dark grey screen, inline at the top of Overview, ⤢ for full screen */
+.bubbles-overlay, .bubble-box { background: #1b1b1d !important; }
+.bubbles-overlay.inline { position: relative; inset: auto; z-index: auto; height: 68vh; min-height: 420px; margin: 0 0 14px;
+  padding: 10px 10px 8px; border-radius: 18px; box-shadow: 0 0 0 1px #2c2c2e, 0 8px 28px rgba(0,0,0,.35); overflow: hidden; }
+.bubbles-overlay.inline .bubble-box { margin: 0 -10px -8px; border-radius: 0 0 18px 18px; }
+.bubbles-overlay.inline .bub-head { margin-bottom: 6px; }
+.bubbles-overlay.inline .bub-head h2 { font-size: 22px; }
+.bubbles-overlay.inline .bub-head h2::before { content: "🫧 "; }
+.bubbles-overlay.inline .bhint { font-size: 12px; margin: 6px 2px 4px; }
+.bubbles-overlay.inline .bub-close { width: 40px; height: 40px; font-size: 22px; }
+.bubbles-overlay .seg button.on { background: #2f8f2f; color: #fff; }

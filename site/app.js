@@ -80,11 +80,11 @@ const I18N = {
     liq_hint: "Расчёт от текущей цены: где закроет позицию, открытую сейчас с этим плечом (1 / плечо, без поддерживающей маржи и комиссий). Это не реальные ликвидации на бирже.",
     liq_stop: "стоп сигнала", macro_title: "Макро-события недели", macro_high: "важное", macro_med: "среднее", macro_done: "уже вышло",
     macro_fc: "прогноз", macro_prev: "было", macro_none: "На этой неделе важных событий больше нет",
-    bubbles_btn: "Пузыри", close: "Закрыть", theme_dark: "Тёмная тема", theme_light: "Светлая тема", heat_title: "Тепловая карта",
+    bubbles_btn: "Пузыри", bubbles_full: "Пузыри на весь экран", close: "Закрыть", theme_dark: "Тёмная тема", theme_light: "Светлая тема", heat_title: "Тепловая карта",
     heat_hint: "Площадь — объём за 24ч, цвет — изменение за {p}. Нажмите на монету.", heat_loading: "загрузка изменений за {p}…",
     fng_title: "Индекс страха и жадности", fng_yday: "Вчера", fng_week: "Неделю назад", fng_30: "За 30 дней",
     fng_ef: "Крайний страх", fng_f: "Страх", fng_n: "Нейтрально", fng_g: "Жадность", fng_eg: "Крайняя жадность",
-    bubble_hint: "Размер — объём за 24ч, цвет — изменение за {p}. <i class=\"ring\"></i> до пробоя ≤ {n}%. Нажмите на монету.",
+    bubble_hint: "Размер и цвет — изменение за {p}. <i class=\"ring\"></i> до пробоя ≤ {n}%. Нажмите на монету.",
     bubble_loading: "загрузка изменений за {p}…", bubble_aria: "Пузыри монет: размер — объём, цвет — изменение цены",
     search: "Поиск монеты", near_title: "Ближе к пробою",
     near_explain: "Монеты отсортированы по расстоянию до 20-дневного максимума. Сигнал LONG появляется, когда " +
@@ -219,11 +219,11 @@ const I18N = {
     liq_hint: "Calculated from the current price: where a position opened now with this leverage gets closed (1 / leverage, no maintenance margin or fees). Not real exchange liquidations.",
     liq_stop: "signal stop", macro_title: "Macro events this week", macro_high: "high", macro_med: "medium", macro_done: "already out",
     macro_fc: "forecast", macro_prev: "prev", macro_none: "No more important events this week",
-    bubbles_btn: "Bubbles", close: "Close", theme_dark: "Dark theme", theme_light: "Light theme", heat_title: "Heatmap",
+    bubbles_btn: "Bubbles", bubbles_full: "Bubbles full screen", close: "Close", theme_dark: "Dark theme", theme_light: "Light theme", heat_title: "Heatmap",
     heat_hint: "Area is 24h volume, colour the {p} change. Tap a coin.", heat_loading: "loading {p} changes…",
     fng_title: "Fear & Greed Index", fng_yday: "Yesterday", fng_week: "Last week", fng_30: "Last 30 days",
     fng_ef: "Extreme Fear", fng_f: "Fear", fng_n: "Neutral", fng_g: "Greed", fng_eg: "Extreme Greed",
-    bubble_hint: "Size is 24h volume, colour the {p} change. <i class=\"ring\"></i> within {n}% of a breakout. Tap a coin.",
+    bubble_hint: "Size and colour: the {p} change. <i class=\"ring\"></i> within {n}% of a breakout. Tap a coin.",
     bubble_loading: "loading {p} changes…", bubble_aria: "Coin bubbles: size is volume, colour is price change",
     search: "Search coin", near_title: "Closest to a breakout",
     near_explain: "Coins are sorted by their distance to the 20-day high. A LONG signal comes when a daily " +
@@ -836,6 +836,7 @@ function renderMacro() {
 }
 
 function renderOverview() {
+  if (!B.open) openBubbles(false);
   $("gy-link").textContent = t("gy_link"); $("gy-link").href = "graveyard.html?lang=" + S.lang;
   renderFng();
   renderMacro();
@@ -946,18 +947,24 @@ const PERIOD_SCALE = { "1h": 3, "24h": 10, "7d": 25 };        // |change| at whi
 const reducedMotion = () => !!(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
 const bubblesOn = () => !!S.data && S.tab === "overview" && B.open && !document.hidden;
 
-function openBubbles() {
+function openBubbles(full = false) {
   if (!S.data) return;
-  B.open = true;
-  $("bubble-view").hidden = false;
-  document.body.classList.add("noscroll");
+  const bv = $("bubble-view");
+  if (bv.parentNode !== $("tab-overview")) $("tab-overview").prepend(bv);     // bubbles live at the top of Overview
+  B.open = true; B.full = !!full;
+  bv.hidden = false;
+  bv.classList.toggle("inline", !B.full);
+  document.body.classList.toggle("noscroll", B.full);
+  $("bubble-close").textContent = B.full ? "×" : "⤢";
   syncView();
-  $("bubble-close").focus({ preventScroll: true });
+  requestAnimationFrame(() => { if (B.open) startBubbles(true); });
 }
 
-function closeBubbles() {
+/** × in full screen goes back to the inline view; leaving Overview stops them. */
+function closeBubbles(stop = true) {
   if (!B.open) return;
-  B.open = false;
+  if (!stop && B.full) { openBubbles(false); return; }
+  B.open = false; B.full = false;
   stopBubbles();
   $("bubble-view").hidden = true;
   document.body.classList.remove("noscroll");
@@ -1032,16 +1039,13 @@ function sizeBubbles() {
 /** Radius ∝ √(24h quote volume), scaled so the bubbles cover about half the box, within a min and max size. */
 function targetRadii() {
   const syms = ovSyms().map((s) => s.symbol);
-  const vols = syms.map((s) => (S.live[s] && S.live[s].qv > 0 ? S.live[s].qv : 0));
-  const known = vols.filter((v) => v > 0).sort((a, b) => a - b);
-  const med = known.length ? known[known.length >> 1] : 1;
-  const root = vols.map((v) => Math.sqrt(v > 0 ? v : med));
+  const root = syms.map((s) => { const ch = bubbleChange(s); return Math.sqrt(0.25 + Math.abs(ch == null ? 0 : ch)); });  // size = how much it moved
   const side = Math.min(B.w, B.h);
   // the minimum shrinks on short screens so the smallest bubbles cover at most ~28% of the box and sizes still differ
   const rmin = Math.max(11, Math.min(Math.max(15, 0.045 * side), Math.sqrt(0.28 * B.w * B.h / (Math.PI * syms.length))));
   const rmax = Math.max(rmin, 0.2 * side);
   const area = (k) => root.reduce((a, q) => a + Math.PI * Math.min(rmax, Math.max(rmin, k * q)) ** 2, 0);
-  const goal = 0.5 * B.w * B.h;
+  const goal = 0.62 * B.w * B.h;
   let lo = 0, hi = 1;
   while (area(hi) < goal && hi < 1e9) hi *= 2;
   for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (area(m) < goal) lo = m; else hi = m; }
@@ -1111,15 +1115,15 @@ function bubbleSprite(n, r, ch, a, gold) {
   oc.width = oc.height = Math.ceil(d * dpr);
   const c = oc.getContext("2d"); c.scale(dpr, dpr);
   const cx = r + pad, cy = r + pad;
-  const col = ch == null ? [120, 128, 145] : ch >= 0 ? [22, 199, 90] : [234, 57, 67];
-  const k = 0.45 + 0.55 * a;
+  const col = ch == null ? [120, 128, 145] : ch >= 0 ? [40, 210, 40] : [225, 60, 60];
+  const k = 0.5 + 0.5 * a;
   c.beginPath(); c.arc(cx, cy, r, 0, 2 * Math.PI);
+  if (a > 0.5) { c.shadowColor = rgbaA(col, 0.6 * a); c.shadowBlur = 6 + 10 * a; }
+  c.fillStyle = "#111"; c.fill(); c.shadowBlur = 0;
   const g = c.createRadialGradient(cx, cy, r * 0.05, cx, cy, r);
-  g.addColorStop(0, rgbaA(col, 0.02)); g.addColorStop(0.6, rgbaA(col, 0.08 + 0.1 * k));
-  g.addColorStop(0.88, rgbaA(col, 0.3 + 0.3 * k)); g.addColorStop(1, rgbaA(col, 0.7 + 0.3 * k));
+  g.addColorStop(0, rgbaA(col, 0.06 + 0.06 * k)); g.addColorStop(0.5, rgbaA(col, 0.14 + 0.12 * k));
+  g.addColorStop(0.78, rgbaA(col, 0.36 + 0.3 * k)); g.addColorStop(0.93, rgbaA(col, 0.75 + 0.25 * k)); g.addColorStop(1, rgbaA(col, 1));
   c.fillStyle = g; c.fill();
-  c.beginPath(); c.arc(cx, cy, r - 1, 0, 2 * Math.PI);
-  c.lineWidth = Math.max(1.5, Math.min(3, r * 0.04)); c.strokeStyle = rgbaA(col, 0.85 + 0.15 * k); c.stroke();
   if (gold) { c.beginPath(); c.arc(cx, cy, r + 4, 0, 2 * Math.PI); c.lineWidth = 2; c.setLineDash([5, 4]); c.strokeStyle = "#f5b942"; c.stroke(); c.setLineDash([]); }
   c.textAlign = "center"; c.textBaseline = "middle"; c.fillStyle = "#fff";
   c.shadowBlur = 0;
@@ -1127,12 +1131,12 @@ function bubbleSprite(n, r, ch, a, gold) {
   const fit = (txt, fs, wt, maxW) => { c.font = `${wt} ${fs}px Manrope, system-ui, sans-serif`; const w = c.measureText(txt).width; if (w > maxW) { fs *= maxW / w; c.font = `${wt} ${fs}px Manrope, system-ui, sans-serif`; } return fs; };
   const im = r >= 20 ? bubbleIcon(n.sym) : null;
   if (r >= 20) {
-    const is = r * 0.46, iy = cy - r * 0.36;
+    const is = r * 0.38, iy = cy - r * 0.44;
     if (im) c.drawImage(im, cx - is / 2, iy - is / 2, is, is);
     else { c.beginPath(); c.arc(cx, iy, is / 2, 0, 2 * Math.PI); c.fillStyle = rgbaA(col, 0.9); c.fill();
       c.fillStyle = "#fff"; fit(n.coin[0], is * 0.6, 900, is); c.fillText(n.coin[0], cx, iy + 1); }
-    c.fillStyle = "#fff"; fit(n.coin, r * 0.32, 900, r * 1.5); c.fillText(n.coin, cx, cy + r * 0.12);
-    if (pct) { c.fillStyle = "rgba(255,255,255,0.92)"; fit(pct, r * 0.27, 800, r * 1.45); c.fillText(pct, cx, cy + r * 0.47); }
+    c.fillStyle = "#fff"; fit(n.coin, r * 0.44, 800, r * 1.62); c.fillText(n.coin, cx, cy + r * 0.06);
+    if (pct) { c.fillStyle = "#fff"; fit(pct, r * 0.3, 600, r * 1.4); c.fillText(pct, cx, cy + r * 0.48); }
   } else if (r >= 11) {
     fit(n.coin, r * 0.5, 900, r * 1.6); c.fillText(n.coin, cx, cy - (pct && r >= 15 ? r * 0.2 : 0));
     if (pct && r >= 15) { fit(pct, r * 0.36, 800, r * 1.6); c.fillText(pct, cx, cy + r * 0.38); }
@@ -3031,9 +3035,9 @@ $("lang").addEventListener("click", () => {
   storeSet("lang", S.lang);
   render();
 });
-$("bubbles-btn").addEventListener("click", openBubbles);
-$("bubble-close").addEventListener("click", closeBubbles);
-document.addEventListener("keydown", (e) => { if (e.key === "Escape" && B.open) closeBubbles(); });
+$("bubbles-btn").addEventListener("click", () => openBubbles(true));
+$("bubble-close").addEventListener("click", () => (B.full ? closeBubbles(false) : openBubbles(true)));
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && B.full) closeBubbles(false); });
 $("fng").addEventListener("click", () => { S.fngOpen = !S.fngOpen; renderFng(); fitAll(); });
 $("fng").addEventListener("keydown", (e) => {
   if (e.key === "Enter" || e.key === " ") { e.preventDefault(); S.fngOpen = !S.fngOpen; renderFng(); }
