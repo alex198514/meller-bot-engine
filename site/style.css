@@ -858,3 +858,4 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .bubbles-overlay.inline .bhint { font-size: 12px; margin: 6px 2px 4px; }
 .bubbles-overlay.inline .bub-close { width: 40px; height: 40px; font-size: 22px; }
 .bubbles-overlay .seg button.on { background: #2f8f2f; color: #fff; }
+html.ge640 .bubbles-overlay.inline { padding: 10px 10px 8px; } html.ge640 .bubbles-overlay.inline .bubble-box { margin: 0 -10px -8px; }
