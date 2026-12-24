@@ -859,3 +859,47 @@ body.coin-open main { padding-bottom: calc(var(--sa-b) + 24px); }
 .bubbles-overlay.inline .bub-close { width: 40px; height: 40px; font-size: 22px; }
 .bubbles-overlay .seg button.on { background: #2f8f2f; color: #fff; }
 html.ge640 .bubbles-overlay.inline { padding: 10px 10px 8px; } html.ge640 .bubbles-overlay.inline .bubble-box { margin: 0 -10px -8px; }
+/* Market tab: Prices / Screener switch + futures screener (v58) */
+.mseg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 5px; margin: 0 0 12px; border-radius: 16px; background: #0b0f1e;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.07); }
+.mseg button { border: 0; border-radius: 12px; padding: 11px 8px; font: inherit; font-size: 15px; font-weight: 800; color: rgba(225,230,255,.6); background: none; cursor: pointer; }
+.mseg button.on { color: #fff; background: linear-gradient(90deg,#ff2fa0,#8b5cff 55%,#22e3ff); box-shadow: 0 0 16px rgba(139,92,255,.45); }
+.scr { margin: 0 0 14px; padding: 14px 12px 10px; border-radius: 20px; color: #eef1fa; overflow: hidden;
+  background: radial-gradient(120% 60% at 0% 0%, rgba(139,92,255,.22), transparent 60%), radial-gradient(90% 50% at 100% 0%, rgba(34,227,255,.14), transparent 60%), #070b1d;
+  box-shadow: 0 0 0 1px rgba(139,92,255,.35), 0 10px 30px rgba(0,0,0,.35); }
+.scrh b { display: block; font-size: 20px; font-weight: 900; letter-spacing: -.01em; }
+.scrh span { font-size: 12px; color: rgba(225,230,255,.6); }
+.scprog { height: 3px; margin: 10px 0 0; border-radius: 3px; background: rgba(255,255,255,.08); overflow: hidden; }
+.scprog i { display: block; height: 100%; background: linear-gradient(90deg,#ff2fa0,#22e3ff); transition: width .4s; }
+.sck { margin: 14px 2px 8px; font-size: 12px; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; color: rgba(225,230,255,.75); }
+.schotrow { display: flex; gap: 10px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 2px 2px 10px; margin: 0 -12px; padding-left: 12px; padding-right: 12px; scrollbar-width: none; }
+.schotrow::-webkit-scrollbar { display: none; }
+.schot { flex: 0 0 168px; scroll-snap-align: start; display: flex; flex-direction: column; gap: 6px; text-align: left; border: 0; cursor: pointer; font: inherit; color: #fff;
+  padding: 12px; border-radius: 18px; background: radial-gradient(120% 90% at 50% 0%, color-mix(in srgb, var(--c) 30%, transparent), transparent 70%), #0c1024;
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--c) 75%, transparent), 0 0 22px color-mix(in srgb, var(--c) 30%, transparent); }
+.sctag { align-self: flex-start; font-size: 11px; font-weight: 900; padding: 3px 8px; border-radius: 999px; color: #fff; background: color-mix(in srgb, var(--c) 35%, transparent); }
+.schc { display: flex; align-items: center; gap: 7px; } .schc b { font-size: 15px; font-weight: 900; } .schc em { margin-left: auto; font-style: normal; font-size: 12px; font-weight: 800; }
+.schc .cbadge { width: 24px; height: 24px; }
+.scbig { font-size: 32px; font-weight: 900; line-height: 1; letter-spacing: -.02em; color: var(--c); text-shadow: 0 0 18px color-mix(in srgb, var(--c) 60%, transparent); }
+.scsub { font-size: 11.5px; line-height: 1.3; color: rgba(225,230,255,.7); }
+.scbars { width: 100%; height: 28px; display: block; }
+.scr .u { color: #3dffa0; } .scr .d { color: #ff5a7d; }
+.scf { display: flex; gap: 6px; overflow-x: auto; margin: 6px -12px 10px; padding: 0 12px; scrollbar-width: none; }
+.scf::-webkit-scrollbar { display: none; }
+.scf button { flex: none; border: 0; border-radius: 999px; padding: 7px 12px; font: inherit; font-size: 12.5px; font-weight: 800; color: rgba(225,230,255,.8);
+  background: rgba(255,255,255,.07); cursor: pointer; }
+.scf button.on { color: #fff; background: rgba(139,92,255,.55); box-shadow: 0 0 12px rgba(139,92,255,.5); }
+.scgrid { display: grid; grid-template-columns: 1.5fr 1fr 0.9fr 0.8fr 1fr; gap: 5px; align-items: center; }
+.schead { padding: 0 2px 6px; }
+.schead button { border: 0; background: none; padding: 0; font: inherit; font-size: 10.5px; font-weight: 800; color: rgba(225,230,255,.5); text-align: right; cursor: pointer; letter-spacing: .02em; }
+.schead button:first-child { text-align: left; } .schead button.on { color: #fff; }
+.scrow { padding: 8px 2px; border-top: 1px solid rgba(255,255,255,.06); cursor: pointer; }
+.scrow.hot { background: linear-gradient(90deg, rgba(255,61,110,.08), transparent 60%); }
+.scn { display: flex; align-items: center; gap: 7px; min-width: 0; } .scn .cbadge { width: 26px; height: 26px; flex: none; }
+.scn span { display: flex; flex-direction: column; min-width: 0; } .scn b { font-size: 14px; font-weight: 900; } .scn em { font-style: normal; font-size: 11px; font-weight: 800; }
+.scc { justify-self: end; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; padding: 4px 6px; border-radius: 8px; white-space: nowrap;
+  background: hsla(var(--h), 95%, 58%, calc(var(--a) * .38)); box-shadow: inset 0 0 0 1px hsla(var(--h), 95%, 62%, calc(var(--a) * .9)); }
+.sccrowd { position: relative; justify-self: stretch; height: 22px; border-radius: 7px; background: rgba(255,77,125,.45); overflow: hidden; }
+.sccrowd i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg,#0aa36b,#3dffa0); }
+.sccrowd b { position: relative; display: block; text-align: center; font-size: 11.5px; line-height: 22px; font-weight: 900; color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.5); }
+.scnote { margin: 10px 2px 2px; font-size: 11px; line-height: 1.4; color: rgba(225,230,255,.5); }

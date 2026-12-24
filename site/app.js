@@ -42,6 +42,13 @@ const I18N = {
     td_title: "Сегодня · BTC", td_side_long: "под ударом лонги", td_side_short: "под ударом шорты", td_twin: "Двойник: {u}/10 вверх, медиана {m}",
     td_eq: "Прогноз дня: равновесие", td_up: "Прогноз дня: вверх к {p}", td_dn: "Прогноз дня: вниз к {p}", td_exp: "эксперимент",
     gy_link: "🪦 Кладбище стратегий: что мы проверили и выбросили",
+    mv_prices: "Цены", mv_scr: "Скринер", sc_title: "Скринер фьючерсов", sc_sub: "{n} монет · Binance", sc_hot: "Необычное сейчас",
+    sc_load: "Собираю данные по монетам…", sc_calm: "Сейчас спокойно: ничего необычного.", sc_err: "Не удалось получить данные Binance Futures. Попробуйте позже.",
+    sc_one: "одна аномалия", sc_t_vol: "💥 Всплеск объёма", sc_t_fl: "🔥 Лонги переплачивают", sc_t_fs: "🧊 Шорты переплачивают", sc_t_oiu: "📈 OI растёт",
+    sc_t_oid: "📉 OI падает", sc_t_oi1: "⚡ OI за час", sc_t_cl: "🐑 Толпа в лонгах", sc_t_cs: "🐻 Толпа в шортах",
+    sc_f_all: "Все", sc_f_hot: "🔥 Необычные", sc_f_vol: "💥 Объём", sc_f_oi: "📈 OI", sc_f_fund: "💸 Фандинг", sc_f_crowd: "🐑 Толпа",
+    sc_c_coin: "Монета", sc_c_fund: "Фандинг", sc_c_oi: "OI 24ч", sc_c_vol: "Объём", sc_c_crowd: "Лонги",
+    sc_note: "Фандинг за 8 ч. OI — открытый интерес. Объём — последний час к среднему за сутки. Лонги — доля счетов в лонге. Данные, не сигнал.",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -181,6 +188,13 @@ const I18N = {
     td_title: "Today · BTC", td_side_long: "longs at risk", td_side_short: "shorts at risk", td_twin: "Twin: {u}/10 up, median {m}",
     td_eq: "Call of the day: balanced", td_up: "Call of the day: up to {p}", td_dn: "Call of the day: down to {p}", td_exp: "experiment",
     gy_link: "🪦 Strategy graveyard: what we tested and threw away",
+    mv_prices: "Prices", mv_scr: "Screener", sc_title: "Futures screener", sc_sub: "{n} coins · Binance", sc_hot: "Unusual right now",
+    sc_load: "Collecting data for every coin…", sc_calm: "Calm right now: nothing unusual.", sc_err: "Could not get Binance Futures data. Try again later.",
+    sc_one: "one anomaly", sc_t_vol: "💥 Volume spike", sc_t_fl: "🔥 Longs overpay", sc_t_fs: "🧊 Shorts overpay", sc_t_oiu: "📈 OI rising",
+    sc_t_oid: "📉 OI falling", sc_t_oi1: "⚡ OI in 1h", sc_t_cl: "🐑 Crowd is long", sc_t_cs: "🐻 Crowd is short",
+    sc_f_all: "All", sc_f_hot: "🔥 Unusual", sc_f_vol: "💥 Volume", sc_f_oi: "📈 OI", sc_f_fund: "💸 Funding", sc_f_crowd: "🐑 Crowd",
+    sc_c_coin: "Coin", sc_c_fund: "Funding", sc_c_oi: "OI 24h", sc_c_vol: "Volume", sc_c_crowd: "Longs",
+    sc_note: "Funding per 8h. OI is open interest. Volume: last hour vs the 24h average. Longs: share of accounts that are long. Data, not a signal.",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -623,6 +637,11 @@ function sparkline(sym) {
 const barClass = (d) => (d <= S.data.rules.near_pct ? "near" : d <= 10 ? "mid" : "");
 
 function renderMarket() {
+  if (!S.mView) S.mView = storeGet("meller_mview") === "scr" ? "scr" : "prices";
+  const scr = S.mView === "scr";
+  $("m-seg").innerHTML = `<button type="button" data-mv="prices" class="${scr ? "" : "on"}">💲 ${esc(t("mv_prices"))}</button><button type="button" data-mv="scr" class="${scr ? "on" : ""}">🔎 ${esc(t("mv_scr"))}</button>`;
+  $("m-prices").hidden = scr; $("scr").hidden = !scr;
+  if (scr) { renderScreener(); scrLoad(); return; }
   $("search").placeholder = t("search");
   $("near-title").textContent = t("near_title");
   $("near-explain").textContent = t("near_explain");
@@ -649,6 +668,106 @@ function renderMarket() {
 }
 
 
+
+/* ---------- Screener (Market tab, "Screener" view): Binance USDS-M data for the bot's coins ----------
+ * bulk: premiumIndex (funding), ticker/24hr (price change); per coin: OI history 1h x25, taker volume 1h x25,
+ * account long/short 1h x1. Cached 5 minutes, loaded only while the view is open, 6 requests at a time. */
+const SCR = { at: 0, busy: false, rows: {}, done: 0, total: 0, err: false, sort: storeGet("meller_scr_sort") || "score", f: "all" };
+const FAPI = "https://fapi.binance.com";
+const fj = (u) => fetch(FAPI + u).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+async function scrLoad() {
+  if (SCR.busy || (Date.now() - SCR.at < 5 * 60 * 1000 && SCR.done)) return;
+  SCR.busy = true; SCR.err = false;
+  const [pi, tk] = await Promise.all([fj("/fapi/v1/premiumIndex"), fj("/fapi/v1/ticker/24hr")]);
+  if (!pi || !tk) { SCR.busy = false; SCR.err = true; renderScreener(); return; }
+  const fund = {}, chg = {};
+  pi.forEach((x) => { fund[x.symbol] = +x.lastFundingRate * 100; });
+  tk.forEach((x) => { chg[x.symbol] = +x.priceChangePercent; });
+  const list = ovSyms().map((s) => {
+    const base = s.symbol.replace(/USDT$/, "");
+    const fs = fund[s.symbol] != null ? s.symbol : fund["1000" + base + "USDT"] != null ? "1000" + base + "USDT" : null;
+    return { sym: s.symbol, coin: s.coin, fs };
+  }).filter((x) => x.fs);
+  SCR.total = list.length; SCR.done = 0;
+  let i = 0, lastPaint = 0;
+  const work = async () => {
+    while (i < list.length) {
+      const x = list[i++], q = `symbol=${x.fs}&period=1h`;
+      const [oi, tv, ls] = await Promise.all([fj(`/futures/data/openInterestHist?${q}&limit=25`), fj(`/futures/data/takerlongshortRatio?${q}&limit=25`),
+        fj(`/futures/data/globalLongShortAccountRatio?${q}&limit=1`)]);
+      const r = { sym: x.sym, coin: x.coin, f: fund[x.fs], ch: chg[x.fs] };
+      if (oi && oi.length > 2) { const v = oi.map((o) => +o.sumOpenInterestValue), n = v.length - 1;
+        r.oi = v[n]; r.oi24 = (v[n] / v[0] - 1) * 100; r.oi1 = (v[n] / v[n - 1] - 1) * 100; }
+      if (tv && tv.length > 4) { const v = tv.map((o) => +o.buyVol + +o.sellVol), last = v[v.length - 1], prev = v.slice(0, -1);
+        const avg = prev.reduce((a, b) => a + b, 0) / prev.length; r.rv = avg > 0 ? last / avg : null; r.vols = v; }
+      if (ls && ls[0]) r.L = +ls[0].longAccount * 100;
+      r.tags = scrTags(r); r.score = r.tags.reduce((a, g) => Math.max(a, g.s), 0);
+      SCR.rows[x.sym] = r; SCR.done++;
+      if (Date.now() - lastPaint > 700) { lastPaint = Date.now(); renderScreener(); }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, work));
+  SCR.at = Date.now(); SCR.busy = false;
+  renderScreener();
+}
+/** What is unusual about one coin: tags with a strength 0..1+ (1 = clearly unusual). */
+function scrTags(r) {
+  const g = [];
+  if (r.rv != null && r.rv >= 2) g.push({ k: "vol", s: r.rv / 3, big: "×" + r.rv.toFixed(1), txt: t("sc_t_vol") });
+  if (r.f != null && Math.abs(r.f) >= 0.02) g.push({ k: r.f > 0 ? "fl" : "fs", s: Math.abs(r.f) / 0.04, big: (r.f > 0 ? "+" : "−") + Math.abs(r.f).toFixed(3) + "%", txt: t(r.f > 0 ? "sc_t_fl" : "sc_t_fs") });
+  if (r.oi24 != null && Math.abs(r.oi24) >= 10) g.push({ k: r.oi24 > 0 ? "oiu" : "oid", s: Math.abs(r.oi24) / 18, big: (r.oi24 > 0 ? "+" : "−") + Math.abs(r.oi24).toFixed(0) + "%", txt: t(r.oi24 > 0 ? "sc_t_oiu" : "sc_t_oid") });
+  if (r.oi1 != null && Math.abs(r.oi1) >= 3) g.push({ k: "oi1", s: Math.abs(r.oi1) / 5, big: (r.oi1 > 0 ? "+" : "−") + Math.abs(r.oi1).toFixed(1) + "%", txt: t("sc_t_oi1") });
+  if (r.L != null && (r.L >= 75 || r.L <= 35)) g.push({ k: r.L >= 75 ? "cl" : "cs", s: r.L >= 75 ? (r.L - 60) / 20 : (50 - r.L) / 20, big: Math.round(r.L >= 75 ? r.L : 100 - r.L) + "%", txt: t(r.L >= 75 ? "sc_t_cl" : "sc_t_cs") });
+  return g.sort((a, b) => b.s - a.s);
+}
+const SC_FILTERS = [["all", "sc_f_all"], ["hot", "sc_f_hot"], ["vol", "sc_f_vol"], ["oi", "sc_f_oi"], ["fund", "sc_f_fund"], ["crowd", "sc_f_crowd"]];
+const scrMatch = (f, r) => f === "all" || (f === "hot" ? r.score >= 1 : f === "vol" ? r.rv >= 2 : f === "oi" ? Math.abs(r.oi24 || 0) >= 10 || Math.abs(r.oi1 || 0) >= 3
+  : f === "fund" ? Math.abs(r.f || 0) >= 0.02 : f === "crowd" ? r.L >= 75 || r.L <= 35 : true);
+const SC_TAGC = { vol: "#ffb02e", fl: "#ff3d6e", fs: "#22e3ff", oiu: "#b26bff", oid: "#7d8bff", oi1: "#ff6bd6", cl: "#ff3d6e", cs: "#3dffa0" };
+function scrBars(v, col) {
+  if (!v || !v.length) return "";
+  const mx = Math.max(...v) || 1, w = 100 / v.length;
+  return `<svg class="scbars" viewBox="0 0 100 28" preserveAspectRatio="none">${v.map((x, i) =>
+    `<rect x="${(i * w + 0.6).toFixed(2)}" y="${(28 - (x / mx) * 26).toFixed(2)}" width="${(w - 1.2).toFixed(2)}" height="${((x / mx) * 26).toFixed(2)}" rx="0.8" fill="${i === v.length - 1 ? col : "rgba(255,255,255,.22)"}"/>`).join("")}</svg>`;
+}
+const scCell = (val, s, hue) => `<span class="scc" style="--a:${Math.min(1, Math.max(0, s)).toFixed(2)};--h:${hue}">${val}</span>`;
+function renderScreener() {
+  const box = $("scr"); if (!box || box.hidden) return;
+  const rows = Object.values(SCR.rows);
+  if (SCR.err && !rows.length) { box.innerHTML = `<div class="scr"><p class="scnote">${esc(t("sc_err"))}</p></div>`; return; }
+  const hot = rows.filter((r) => r.score >= 1).sort((a, b) => b.score - a.score).slice(0, 8);
+  const sg = (v, k = 1) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(k) + "%";
+  const time = SCR.at ? new Date(SCR.at).toLocaleTimeString(S.lang === "ru" ? "ru-RU" : "en-GB", { hour: "2-digit", minute: "2-digit" }) : "";
+  const prog = SCR.busy ? `<div class="scprog"><i style="width:${SCR.total ? (100 * SCR.done / SCR.total).toFixed(0) : 0}%"></i></div>` : "";
+  const cards = hot.map((r) => { const g = r.tags[0], col = SC_TAGC[g.k];
+    return `<button type="button" class="schot" data-sym="${esc(r.sym)}" style="--c:${col}"><span class="sctag">${esc(g.txt)}</span>
+      <span class="schc">${badge(r.sym, r.coin)}<b>${esc(r.coin)}</b><em class="${r.ch >= 0 ? "u" : "d"}">${r.ch == null ? "" : sg(r.ch)}</em></span>
+      <span class="scbig">${esc(g.big)}</span>${g.k === "vol" ? scrBars(r.vols, col) : `<span class="scsub">${esc(r.tags.slice(1, 3).map((x) => x.txt + " " + x.big).join(" · ") || t("sc_one"))}</span>`}</button>`; }).join("");
+  const key = { score: (r) => r.score, f: (r) => Math.abs(r.f || 0), oi: (r) => Math.abs(r.oi24 || 0), rv: (r) => r.rv || 0, L: (r) => Math.abs((r.L || 50) - 50), ch: (r) => Math.abs(r.ch || 0) }[SCR.sort] || ((r) => r.score);
+  const list = rows.filter((r) => scrMatch(SCR.f, r)).sort((a, b) => key(b) - key(a));
+  const hd = (k, lab) => `<button type="button" data-scs="${k}" class="${SCR.sort === k ? "on" : ""}">${esc(t(lab))}${SCR.sort === k ? " ↓" : ""}</button>`;
+  box.innerHTML = `<div class="scr">
+    <div class="scrh"><div><b>🔎 ${esc(t("sc_title"))}</b><span>${esc(t("sc_sub", { n: SCR.total || ovSyms().length }))}${time ? " · " + time : ""}</span></div></div>${prog}
+    <div class="sck">🔥 ${esc(t("sc_hot"))}</div>
+    <div class="schotrow">${cards || `<p class="scnote">${esc(SCR.busy ? t("sc_load") : t("sc_calm"))}</p>`}</div>
+    <div class="scf">${SC_FILTERS.map(([f, k]) => `<button type="button" data-scf="${f}" class="${SCR.f === f ? "on" : ""}">${esc(t(k))}</button>`).join("")}</div>
+    <div class="scgrid schead">${hd("ch", "sc_c_coin")}${hd("f", "sc_c_fund")}${hd("oi", "sc_c_oi")}${hd("rv", "sc_c_vol")}${hd("L", "sc_c_crowd")}</div>
+    ${list.map((r) => `<div class="scgrid scrow${r.score >= 1 ? " hot" : ""}" data-sym="${esc(r.sym)}">
+      <span class="scn">${badge(r.sym, r.coin)}<span><b>${esc(r.coin)}</b><em class="${r.ch >= 0 ? "u" : "d"}">${r.ch == null ? "—" : sg(r.ch)}</em></span></span>
+      ${r.f == null ? "<span>—</span>" : scCell((r.f >= 0 ? "+" : "−") + Math.abs(r.f).toFixed(3), Math.abs(r.f) / 0.04, r.f >= 0 ? 345 : 190)}
+      ${r.oi24 == null ? "<span>—</span>" : scCell(sg(r.oi24, 0), Math.abs(r.oi24) / 18, r.oi24 >= 0 ? 275 : 230)}
+      ${r.rv == null ? "<span>—</span>" : scCell("×" + r.rv.toFixed(1), (r.rv - 1) / 2.5, 38)}
+      ${r.L == null ? "<span>—</span>" : `<span class="sccrowd"><i style="width:${r.L.toFixed(0)}%"></i><b>${r.L.toFixed(0)}%</b></span>`}
+    </div>`).join("")}
+    <p class="scnote">${esc(t("sc_note"))}</p></div>`;
+}
+document.addEventListener("click", (e) => {
+  const m = e.target.closest("[data-mv]");
+  if (m) { S.mView = m.dataset.mv; storeSet("meller_mview", S.mView); renderMarket(); fitAll(); return; }
+  const f = e.target.closest("[data-scf]"); if (f) { SCR.f = f.dataset.scf; renderScreener(); return; }
+  const s = e.target.closest("[data-scs]"); if (s) { SCR.sort = s.dataset.scs; storeSet("meller_scr_sort", SCR.sort); renderScreener(); return; }
+  const r = e.target.closest("#scr [data-sym]"); if (r) openCoin(r.dataset.sym);
+});
 
 /* ---------- Fear & Greed (alternative.me, CORS open, no key) ---------- */
 
