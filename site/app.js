@@ -64,7 +64,7 @@ const I18N = {
     against: "⚠️ против рынка", sg_with: "По рынку", sg_against: "Против рынка",
     wave_badge: "🌊 Волна 3", sg_breakout: "Пробой", sg_wave: "Волна 3", target: "Цель", ss_tp: "цель взята", su_tp: "цель",
     sg_since: "С {d}", sg_7d: "За 7 дней", sg_n: "Сигналов", sg_closed: "Закрыто", sg_win: "Прибыльных", sg_avg: "Средний R",
-    sg_tot: "Итого R", sg_few: "Мало данных, статистика копится.", f_all: "Все", f_open: "В работе", f_closed: "Закрытые",
+    sg_tot: "Итого R", sg_slip: "С проскальзыванием 0,05% на вход и выход", sg_few: "Мало данных, статистика копится.", f_all: "Все", f_open: "В работе", f_closed: "Закрытые",
     ss_open: "в работе", ss_tp1: "TP1 взят, стоп в безубыток", ss_tp1_be: "TP1 взят, закрыт в безубытке", ss_tp2: "TP2 взят",
     ss_stop: "стоп", ss_expired: "закрыт по времени", ss_time: "закрыт по времени", sg_size: "Размер {n} USDT · маржа 5x {m} USDT (риск ${r}, тренировка)",
     sg_now: "Сейчас", sg_exit: "Выход", sg_empty: "Сейчас открытых сигналов нет. Сканер проверяет рынок каждый час в :35.",
@@ -213,7 +213,7 @@ const I18N = {
     against: "⚠️ against the market", sg_with: "With market", sg_against: "Against market",
     wave_badge: "🌊 Wave 3", sg_breakout: "Breakout", sg_wave: "Wave 3", target: "Target", ss_tp: "target hit", su_tp: "target",
     sg_since: "Since {d}", sg_7d: "Last 7 days", sg_n: "Signals", sg_closed: "Closed", sg_win: "Win rate", sg_avg: "Avg R",
-    sg_tot: "Total R", sg_few: "Not enough data yet, stats are still building.", f_all: "All", f_open: "Open", f_closed: "Closed",
+    sg_tot: "Total R", sg_slip: "With 0.05% slippage on entry and exit", sg_few: "Not enough data yet, stats are still building.", f_all: "All", f_open: "Open", f_closed: "Closed",
     ss_open: "open", ss_tp1: "TP1 hit, stop at breakeven", ss_tp1_be: "TP1 hit, closed at breakeven", ss_tp2: "TP2 hit",
     ss_stop: "stopped out", ss_expired: "closed on time", ss_time: "closed on time", sg_size: "Size {n} USDT · margin 5x {m} USDT (${r} risk, training)",
     sg_now: "Now", sg_exit: "Exit", sg_empty: "No open signals right now. The scanner checks the market every hour at :35.",
@@ -1512,7 +1512,7 @@ function curveCard(cv) {
   return `<div class="card cvcard"><div class="pk">${esc(t("cv_title"))}</div>
     <div class="cv3d"><canvas id="cv3d" role="img" aria-label="${esc(t("cv_title"))}"></canvas></div>
     <div class="cvleg cvkeys">${legend}</div>
-    <div class="cvleg">${esc(t("cv_dd"))}: ${N(sgn(cv.max_dd_r, 1) + "R")} &nbsp; ${esc(t("cv_1m"))}: ${N(per)}</div></div>`;
+    <div class="cvleg">${esc(t("cv_dd"))}: ${N(sgn(cv.max_dd_r, 1) + "R")} &nbsp; ${esc(t("cv_1m"))}: ${N(per)}</div>${last.all_slip != null ? `<div class="cvleg">${esc(t("sg_slip"))}: ${N(sgn(last.all_slip, 1) + "R")}</div>` : ""}</div>`;
 }
 
 const CV3 = { raf: 0, key: "", t0: 0 };
@@ -1613,7 +1613,7 @@ function renderSignals() {
     const c = (k, v, extra = "") => `<div class="sgc5"><span class="k">${esc(t(k))}</span><span class="v num ${extra}">${v}</span></div>`;
     return `<div class="sgper"><div class="pk">${esc(label)}</div><div class="sggrid">
       ${c("sg_n", a.n)}${c("sg_closed", a.closed)}${c("sg_win", a.win == null ? "—" : Math.round(a.win) + "%")}
-      ${c("sg_avg", rr(a.avg_r), a.avg_r == null ? "" : cls(a.avg_r))}${c("sg_tot", rr(a.closed ? a.total_r : null, 1), a.closed ? cls(a.total_r) : "")}</div></div>`;
+      ${c("sg_avg", rr(a.avg_r), a.avg_r == null ? "" : cls(a.avg_r))}${c("sg_tot", rr(a.closed ? a.total_r : null, 1), a.closed ? cls(a.total_r) : "")}</div>${a.closed && a.total_r_slip != null ? `<div class="sgslip" style="font-size:12px;opacity:.75;margin-top:6px">${esc(t("sg_slip"))}: <span class="num ${cls(a.total_r_slip)}">${rr(a.total_r_slip, 1)}</span> · ${esc(t("sg_avg"))} <span class="num ${cls(a.avg_r_slip)}">${rr(a.avg_r_slip)}</span></div>` : ""}</div>`;
   };
   const closedN = su.stats ? su.stats.all.closed : 0;
   const one = (st) => (st ? { all: st } : null);            // a per-type sub-stat in per()'s shape
