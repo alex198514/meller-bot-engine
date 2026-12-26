@@ -2266,6 +2266,7 @@ SETUP_TP_R = (1.5, 3.0)           # half the position at each take profit; stop 
 SETUP_EXPIRE_BARS = 48            # old rule (setups made before exit_ms existed): closed at the 48th candle
 SETUP_EXIT_MS = DAY_MS            # intraday exit: not closed by TP or stop within 24 hours -> closed at that close
 SETUP_FEE_RT = 0.0006             # round trip, on the notional at entry
+SETUP_SLIP_SIDE = 0.0005          # report only (26.12.2026): slippage per side on entry and exit, as in CLAUDE.md; not used in trading
 SETUP_RISK_USD = CH_RISK * CH_BALANCE     # $50 on the $10,000 account
 SETUP_TRACK = ("5m", 300_000)     # candles the outcomes are checked on
 SETUP_CARD_BARS = 60
@@ -2449,12 +2450,23 @@ def save_setups(book):
     os.replace(tmp, SETUPS)
 
 
+def setup_slip_r(rec):
+    """Report only: the R that slippage of SETUP_SLIP_SIDE on entry and on exit would cost this setup (0 if no risk)."""
+    try:
+        risk = abs(float(rec["entry"]) - float(rec["stop"]))
+        return 2 * SETUP_SLIP_SIDE * float(rec["entry"]) / risk if risk > 0 else 0.0
+    except (KeyError, TypeError, ValueError):
+        return 0.0
+
+
 def setup_stats(setups):
     """Closed setups: count, win rate (R > 0), average and total R; overall and per timeframe and side."""
     def one(rows):
         rs = [x["r"] for x in rows if x["status"] != "open" and x.get("r") is not None]
+        slip = [x["r"] - setup_slip_r(x) for x in rows if x["status"] != "open" and x.get("r") is not None]
         return {"n": len(rows), "closed": len(rs), "win": round(100 * sum(r > 0 for r in rs) / len(rs), 1) if rs else None,
-                "avg_r": round(sum(rs) / len(rs), 3) if rs else None, "total_r": round(sum(rs), 3)}
+                "avg_r": round(sum(rs) / len(rs), 3) if rs else None, "total_r": round(sum(rs), 3),
+                "avg_r_slip": round(sum(slip) / len(slip), 3) if slip else None, "total_r_slip": round(sum(slip), 3)}
     out = {"all": one(setups)}
     for k, f in (("1h", lambda x: x["tf"] == "1h"), ("4h", lambda x: x["tf"] == "4h"),
                  ("long", lambda x: x["side"] == "long"), ("short", lambda x: x["side"] == "short"),
@@ -2966,10 +2978,11 @@ def setup_curve(live):
     $1M turnover (risk SETUP_RISK_USD a trade, turnover = 2 x notional: entry and exit)."""
     done = sorted((r for r in live if r["status"] not in ("open", "pending") and r.get("r") is not None),
                   key=lambda r: r.get("exit_time") or r["time"])
-    cum, days, peak, dd, cur, turnover = {"all": 0.0, "breakout": 0.0, "wave": 0.0}, {}, 0.0, 0.0, 0.0, 0.0
+    cum, days, peak, dd, cur, turnover = {"all": 0.0, "breakout": 0.0, "wave": 0.0, "all_slip": 0.0}, {}, 0.0, 0.0, 0.0, 0.0
     for r in done:
         t = setup_type(r)
         cum["all"] += r["r"]
+        cum["all_slip"] += r["r"] - setup_slip_r(r)
         if t in cum:
             cum[t] += r["r"]
         cur += r["r"]
@@ -2979,7 +2992,7 @@ def setup_curve(live):
         days[(r.get("exit_time") or r["time"])[:10]] = {k: round(v, 2) for k, v in cum.items()}
     per_m = round(cum["all"] * SETUP_RISK_USD / turnover * 1e6, 1) if turnover else None
     return {"days": [dict(d=d, **v) for d, v in sorted(days.items())], "max_dd_r": round(dd, 2),
-            "turnover_usd": round(turnover), "usd_per_1m": per_m}
+            "turnover_usd": round(turnover), "usd_per_1m": per_m, "slip_side": SETUP_SLIP_SIDE}
 
 
 def setups_export(book, now_ms=None):
@@ -2999,7 +3012,7 @@ def setups_export(book, now_ms=None):
             "stats": setup_stats(live), "stats_friend": setup_stats(friend), "stats_7d": setup_stats([r for r in live if r["time"] >= week]),
             "curve": setup_curve(live),
             "live_since": SETUP_LIVE_SINCE, "dry_run": SETUP_DRY_RUN, "filter": {"market": market_state(now_ms)},
-            "rules": {"tp_r": list(SETUP_TP_R), "fee_rt": SETUP_FEE_RT, "exit_hours": SETUP_EXIT_MS // 3_600_000,
+            "rules": {"tp_r": list(SETUP_TP_R), "fee_rt": SETUP_FEE_RT, "slip_side": SETUP_SLIP_SIDE, "exit_hours": SETUP_EXIT_MS // 3_600_000,
                       "risk_usd": SETUP_RISK_USD, "push_risk_usd": SETUP_PUSH_RISK_USD}}
 
 
