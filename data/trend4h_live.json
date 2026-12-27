@@ -1,0 +1,43 @@
+{
+ "updated": "2026-12-27 19:08",
+ "last_candle": "2026-12-27 12:00",
+ "btc_regime": "down",
+ "forward_start": "2026-12-28",
+ "forward": {
+  "closed": 0,
+  "wins": 0,
+  "win_rate": null,
+  "avg_r": null,
+  "total_r": 0
+ },
+ "forward_trades": [],
+ "replay_since_2026_11_15": {
+  "closed": 24,
+  "wins": 8,
+  "win_rate": 33.3,
+  "avg_r": 0.213,
+  "total_r": 5.12
+ },
+ "open": [],
+ "open_older": [],
+ "rules": {
+  "entry_n": 20,
+  "stop_atr": 1.5,
+  "trail_atr": 3.0,
+  "vol_mult": 2.0,
+  "btc_sma": 1200,
+  "cost_rt": 0.0016,
+  "symbols": [
+   "BTCUSDT",
+   "ETHUSDT",
+   "BNBUSDT",
+   "SOLUSDT",
+   "XRPUSDT",
+   "ADAUSDT",
+   "DOGEUSDT",
+   "AVAXUSDT",
+   "LINKUSDT",
+   "DOTUSDT"
+  ]
+ }
+}
