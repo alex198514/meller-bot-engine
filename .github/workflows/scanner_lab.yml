@@ -1,0 +1,68 @@
+# Research only: strategies_lab/scanner_lab.py (4 ideas to improve the live scanner, 24 months, train / test).
+# Started by hand (Actions > scanner_lab > Run workflow). 6 scan shards in parallel, then one report job that commits
+# strategies_lab/scanner_lab_report.md and scanner_lab_results.json; never touches the bot.
+name: scanner_lab
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Scan shard
+        run: python3 -u strategies_lab/scanner_lab.py scan ${{ matrix.shard }}/6
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cache-${{ matrix.shard }}
+          path: strategies_lab/scanner_lab_cache/
+  report:
+    needs: scan
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: cache-*
+          path: strategies_lab/scanner_lab_cache/
+          merge-multiple: true
+      - name: Report
+        run: python3 -u strategies_lab/scanner_lab.py report
+      - name: Commit report
+        run: |
+          git add -f strategies_lab/scanner_lab_report.md strategies_lab/scanner_lab_results.json
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -m "research: scanner lab report $(date -u +%Y-%m-%d)"
+          for i in 1 2 3 4 5; do
+            if git pull --rebase origin main && git push origin HEAD:main; then exit 0; fi
+            git rebase --abort 2>/dev/null || true
+            sleep 10
+          done
+          exit 1
