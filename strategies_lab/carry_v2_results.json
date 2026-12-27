@@ -1,0 +1,105 @@
+{
+ "picked": [
+  120,
+  3
+ ],
+ "pass": true,
+ "checks": {
+  "test Sharpe > 0.5": true,
+  "test return > 0": true,
+  "positive at 2x costs": true,
+  "test Sharpe above the current rule (1.58)": true
+ },
+ "x2": {
+  "days": 365,
+  "return_pct": 17.0,
+  "sharpe": 1.29,
+  "max_dd_pct": -6.0
+ },
+ "sets": {
+  "N50_1/3": {
+   "train": {
+    "days": 731,
+    "return_pct": 55.4,
+    "sharpe": 1.33,
+    "max_dd_pct": -19.2
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 32.5,
+    "sharpe": 1.58,
+    "max_dd_pct": -9.9
+   }
+  },
+  "N50_1/5": {
+   "train": {
+    "days": 731,
+    "return_pct": 40.8,
+    "sharpe": 0.81,
+    "max_dd_pct": -23.6
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 42.4,
+    "sharpe": 1.24,
+    "max_dd_pct": -24.6
+   }
+  },
+  "N80_1/3": {
+   "train": {
+    "days": 731,
+    "return_pct": 52.7,
+    "sharpe": 1.49,
+    "max_dd_pct": -12.7
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 32.8,
+    "sharpe": 1.97,
+    "max_dd_pct": -8.4
+   }
+  },
+  "N80_1/5": {
+   "train": {
+    "days": 731,
+    "return_pct": 42.5,
+    "sharpe": 0.96,
+    "max_dd_pct": -16.9
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 22.2,
+    "sharpe": 0.89,
+    "max_dd_pct": -20.2
+   }
+  },
+  "N120_1/3": {
+   "train": {
+    "days": 731,
+    "return_pct": 51.2,
+    "sharpe": 1.68,
+    "max_dd_pct": -9.4
+   },
+   "test": {
+    "days": 365,
+    "return_pct": 21.5,
+    "sharpe": 1.59,
+    "max_dd_pct": -5.6
+   }
+  },
+  "N120_1/5": {
+   "train": {
+    "days": 731,
+    "return_pct": 43.7,
+    "sharpe": 1.1,
+    "max_dd_pct": -13.8
+   },
+   "test": {
+    "days": 365,
+    "return_pct": -5.5,
+    "sharpe": -0.14,
+    "max_dd_pct": -17.9
+   }
+  }
+ }
+}
