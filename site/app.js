@@ -52,6 +52,10 @@ const I18N = {
     dn_title: "Поддержать проект", dn_text: "Бот бесплатный и без рекламы. Если он тебе помог, можно поддержать автора. Это не оплата сигналов: все функции и так открыты всем.",
     dn_net: "сеть TRC20 (Tron)", dn_copy: "Скопировать адрес", dn_copied: "Скопировано", dn_manual: "Выдели адрес и скопируй вручную",
     dn_warn: "Отправляй только USDT и только по сети TRC20. Другая монета или сеть — перевод потеряется.", dn_foot: "☕ поддержать",
+    cy_title: "Живая проверка керри", cy_row: "Керри: {r} за {w} нед.", cy_left: "решение через {n} дн.",
+    cy_sub: "Бумажный счёт с {s}, после комиссий и фандинга. Неделя {w} из 6.",
+    cy_rule: "Правило прохода записано до старта: через 6 недель счёт в плюсе и ни одна неделя не хуже −5%. Решение 11.01.2027.",
+    cy_what: "Единственная стратегия, прошедшая проверку на истории: каждую неделю лонг монет с низким фандингом и шорт с высоким, поэтому рынок почти не влияет. Без денег.",
     tab_liq: "Ликвидации", lq_title: "Карта ликвидаций", lq_load: "Загружаю свечи…", lq_nodata: "Нет данных по этой монете.",
     lq_above: "Больше всего ликвидаций шортов выше:", lq_below: "Больше всего ликвидаций лонгов ниже:", lq_mag_up: "шорты ↑", lq_mag_dn: "лонги ↓",
     lq_note: "Оценка: объём каждой свечи за период как будто открыт с плечом x10-x100, уровни, которые цена уже прошла, убраны. Чем длиннее полоса, тем больше позиций закроется там принудительно. Цена часто тянется к таким скоплениям. Это расчёт, а не данные биржи, и не сигнал на вход.",
@@ -201,6 +205,10 @@ const I18N = {
     dn_title: "Support the project", dn_text: "The bot is free and has no ads. If it helped you, you can support the author. This is not a payment for signals: everything is already open to everyone.",
     dn_net: "TRC20 network (Tron)", dn_copy: "Copy address", dn_copied: "Copied", dn_manual: "Select the address and copy it by hand",
     dn_warn: "Send only USDT and only on the TRC20 network. Another coin or network and the transfer is lost.", dn_foot: "☕ support",
+    cy_title: "Live carry check", cy_row: "Carry: {r} in {w} wk", cy_left: "decision in {n} d",
+    cy_sub: "Paper account since {s}, after costs and funding. Week {w} of 6.",
+    cy_rule: "Pass rule written before the start: after 6 weeks the account is up and no week is worse than −5%. Decision on 11 Jan 2027.",
+    cy_what: "The only strategy that passed the history test: every week long the coins with low funding, short the ones with high funding, so the market barely matters. No money involved.",
     tab_liq: "Liquidations", lq_title: "Liquidation map", lq_load: "Loading candles…", lq_nodata: "No data for this coin.",
     lq_above: "Most short liquidations above:", lq_below: "Most long liquidations below:", lq_mag_up: "shorts ↑", lq_mag_dn: "longs ↓",
     lq_note: "Estimate: each candle's volume in the window is treated as opened with x10-x100 leverage; levels price already crossed are removed. The longer the bar, the more positions get force-closed there. Price often gets pulled toward these clusters. A model, not exchange data, and not an entry signal.",
@@ -1604,7 +1612,7 @@ function curve3D(cv) {
 }
 
 function renderSignals() {
-  riskCard(); dailyCall().then(gameCard).then(twinCard); dayCardBtn();
+  riskCard(); carryCard(); dailyCall().then(gameCard).then(twinCard); dayCardBtn();
   $("setups-title").textContent = t("setups_title");
   $("setups-explain").textContent = t("setups_explain");
   const su = SU(), rr = (v, d = 2) => (v == null ? "—" : sgn(v, d) + "R");
@@ -2857,6 +2865,43 @@ async function riskCard() {
     <p class="rks">${esc(t("rk_side_" + d.side))}</p></div></div>
     <div class="rkp"><span>${esc(t("lqp_fund"))} <b>${sg(d.f, 4)}%</b></span><span>${esc(t("rk_crowd"))} <b>${Math.round(d.L)}% ${esc(t("lqp_long"))}</b></span><span>OI 24h <b>${sg(d.ch, 1)}%</b></span></div>
     <p class="gmn">${esc(t("rk_note"))}</p></div>`;
+}
+
+/* ---------- Live carry check (the only strategy that passed): paper equity from data/carry_live.json ---------- */
+const CY = { at: 0, d: null };
+async function carryLoad() {
+  if (CY.d && Date.now() - CY.at < 10 * 60 * 1000) return CY.d;
+  try {
+    const r = await fetch("https://raw.githubusercontent.com/alex198514/meller-bot-engine/main/data/carry_live.json?" + Math.floor(Date.now() / 600000));
+    CY.d = r.ok ? await r.json() : null;
+  } catch (e) { CY.d = null; }
+  CY.at = Date.now();
+  return CY.d;
+}
+async function carryCard() {
+  const box = $("sig-carry"), row = $("td-carry");
+  if (!box || !row) return;
+  const d = await carryLoad();
+  if (!d || !d.eq || !d.eq.length) { row.textContent = "🌱 —"; box.innerHTML = ""; return; }
+  const eq = d.eq, last = eq[eq.length - 1].eq, tot = (last - 1) * 100;
+  const decide = new Date("2027-01-11T00:00:00Z"), left = Math.max(0, Math.ceil((decide - Date.now()) / 86400000));
+  const wk = d.weeks || [], sg = (v, k = 2) => (v >= 0 ? "+" : "−") + Math.abs(v).toFixed(k) + "%";
+  const open = wk.length && wk[wk.length - 1].ret_pct == null ? wk[wk.length - 1] : null;
+  const openRet = open ? (last / open.eq_start - 1) * 100 : null;
+  const weeksN = Math.max(1, Math.round((new Date(d.last_day) - new Date(d.start)) / 604800000));
+  row.innerHTML = `🌱 ${esc(t("cy_row", { r: sg(tot), w: weeksN }))} · ${esc(t("cy_left", { n: left }))}`;
+  const W = 300, H = 90, ys = eq.map((x) => x.eq), mn = Math.min(1, ...ys), mx = Math.max(1, ...ys), pad = (mx - mn) * 0.15 || 0.002;
+  const X = (i) => (i / Math.max(1, eq.length - 1)) * W, Y = (v) => H - ((v - (mn - pad)) / (mx - mn + 2 * pad)) * H;
+  const pts = ys.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const col = tot >= 0 ? "#3dffa0" : "#ff5a7d";
+  const bars = wk.map((w) => { const r = w.ret_pct != null ? w.ret_pct : openRet; const done = w.ret_pct != null;
+    return `<div class="cyw"><span class="${r >= 0 ? "u" : "d"}">${r == null ? "—" : sg(r)}</span><i style="height:${Math.min(100, Math.abs(r || 0) * 60 + 4).toFixed(0)}%;background:${r >= 0 ? "#3dffa0" : "#ff5a7d"};opacity:${done ? 1 : 0.5}"></i><em>${esc(w.from.slice(8, 10) + "." + w.from.slice(5, 7))}${done ? "" : " ⏳"}</em></div>`; }).join("");
+  box.innerHTML = `<div class="carry"><div class="dct">🌱 ${esc(t("cy_title"))}</div>
+    <div class="cyn ${tot >= 0 ? "u" : "d"}">${sg(tot)}</div><p class="dcs">${esc(t("cy_sub", { s: d.start.slice(8, 10) + "." + d.start.slice(5, 7), w: weeksN }))}</p>
+    <svg viewBox="0 0 ${W} ${H}" class="cysvg" preserveAspectRatio="none"><line x1="0" x2="${W}" y1="${Y(1).toFixed(1)}" y2="${Y(1).toFixed(1)}" stroke="rgba(255,255,255,.25)" stroke-dasharray="4 4"/>
+      <polyline points="${pts}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg>
+    <div class="cyweeks">${bars}</div>
+    <p class="gmn">${esc(t("cy_rule"))}</p><p class="gmn">${esc(t("cy_what"))}</p></div>`;
 }
 
 /* ---------- Market twin: the 10 past BTC moments whose last 48 hours looked most like now, and what came next ---------- */
