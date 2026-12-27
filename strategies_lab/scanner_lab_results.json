@@ -1,0 +1,259 @@
+{
+ "coins_with_data": 126,
+ "base": {
+  "train": {
+   "n": 43775,
+   "win": 43.7,
+   "avg_r": -0.013,
+   "total_r": -566.7
+  },
+  "test": {
+   "n": 40781,
+   "win": 41.5,
+   "avg_r": -0.081,
+   "total_r": -3317.3
+  },
+  "quarters": [
+   -140.5,
+   -1279.0,
+   -1462.8,
+   -435.0
+  ],
+  "top3": [
+   "JTOUSDT",
+   "BIGTIMEUSDT",
+   "SUIUSDT"
+  ],
+  "without_top3": {
+   "n": 39794,
+   "win": 41.3,
+   "avg_r": -0.085,
+   "total_r": -3390.0
+  },
+  "checks": {
+   "avg R > +0.10": false,
+   "every test quarter > 0": false,
+   "> 0 without top-3 coins": false,
+   "100+ signals": true
+  },
+  "pass": false
+ },
+ "H": {
+  "H1": {
+   "picked": [
+    0.56,
+    2.0
+   ],
+   "train": {
+    "n": 8003,
+    "win": 44.8,
+    "avg_r": 0.03,
+    "total_r": 242.9
+   },
+   "test": {
+    "n": 9435,
+    "win": 42.0,
+    "avg_r": -0.08,
+    "total_r": -758.0
+   },
+   "quarters": [
+    -65.5,
+    -179.6,
+    -586.6,
+    73.7
+   ],
+   "top3": [
+    "TIAUSDT",
+    "BIGTIMEUSDT",
+    "WLDUSDT"
+   ],
+   "without_top3": {
+    "n": 9194,
+    "win": 41.7,
+    "avg_r": -0.089,
+    "total_r": -818.4
+   },
+   "checks": {
+    "avg R > +0.10": false,
+    "every test quarter > 0": false,
+    "> 0 without top-3 coins": false,
+    "100+ signals": true
+   },
+   "pass": false
+  },
+  "H2": {
+   "picked": "X5",
+   "train": {
+    "n": 43775,
+    "win": 43.2,
+    "avg_r": -0.001,
+    "total_r": -40.5
+   },
+   "test": {
+    "n": 40758,
+    "win": 41.0,
+    "avg_r": -0.083,
+    "total_r": -3378.7
+   },
+   "quarters": [
+    -341.3,
+    -1190.8,
+    -1473.7,
+    -372.9
+   ],
+   "top3": [
+    "BIGTIMEUSDT",
+    "JTOUSDT",
+    "SUIUSDT"
+   ],
+   "without_top3": {
+    "n": 39771,
+    "win": 40.8,
+    "avg_r": -0.087,
+    "total_r": -3471.4
+   },
+   "checks": {
+    "avg R > +0.10": false,
+    "every test quarter > 0": false,
+    "> 0 without top-3 coins": false,
+    "100+ signals": true
+   },
+   "pass": false
+  },
+  "H3": {
+   "picked": [
+    "asia"
+   ],
+   "train": {
+    "n": 13200,
+    "win": 47.2,
+    "avg_r": 0.067,
+    "total_r": 890.6
+   },
+   "test": {
+    "n": 12690,
+    "win": 40.8,
+    "avg_r": -0.095,
+    "total_r": -1205.3
+   },
+   "quarters": [
+    -184.9,
+    -391.6,
+    -592.8,
+    -36.0
+   ],
+   "top3": [
+    "JUPUSDT",
+    "PEOPLEUSDT",
+    "UMAUSDT"
+   ],
+   "without_top3": {
+    "n": 12408,
+    "win": 40.6,
+    "avg_r": -0.101,
+    "total_r": -1248.3
+   },
+   "checks": {
+    "avg R > +0.10": false,
+    "every test quarter > 0": false,
+    "> 0 without top-3 coins": false,
+    "100+ signals": true
+   },
+   "pass": false
+  },
+  "H4": {
+   "picked": [
+    0,
+    0
+   ],
+   "train": {
+    "n": 43775,
+    "win": 43.7,
+    "avg_r": -0.013,
+    "total_r": -566.7
+   },
+   "test": {
+    "n": 40781,
+    "win": 41.5,
+    "avg_r": -0.081,
+    "total_r": -3317.3
+   },
+   "quarters": [
+    -140.5,
+    -1279.0,
+    -1462.8,
+    -435.0
+   ],
+   "top3": [
+    "JTOUSDT",
+    "BIGTIMEUSDT",
+    "SUIUSDT"
+   ],
+   "without_top3": {
+    "n": 39794,
+    "win": 41.3,
+    "avg_r": -0.085,
+    "total_r": -3390.0
+   },
+   "checks": {
+    "avg R > +0.10": false,
+    "every test quarter > 0": false,
+    "> 0 without top-3 coins": false,
+    "100+ signals": true
+   },
+   "pass": false
+  },
+  "H5": {
+   "picked": {
+    "H1": [
+     0.56,
+     2.0
+    ],
+    "H2": "X5",
+    "H3": [
+     "asia"
+    ],
+    "H4": [
+     0,
+     0
+    ]
+   },
+   "train": {
+    "n": 2273,
+    "win": 52.7,
+    "avg_r": 0.273,
+    "total_r": 620.6
+   },
+   "test": {
+    "n": 2803,
+    "win": 41.3,
+    "avg_r": -0.087,
+    "total_r": -242.8
+   },
+   "quarters": [
+    26.8,
+    -84.1,
+    -245.8,
+    60.2
+   ],
+   "top3": [
+    "TIAUSDT",
+    "BNBUSDT",
+    "AEVOUSDT"
+   ],
+   "without_top3": {
+    "n": 2730,
+    "win": 40.8,
+    "avg_r": -0.103,
+    "total_r": -281.0
+   },
+   "checks": {
+    "avg R > +0.10": false,
+    "every test quarter > 0": false,
+    "> 0 without top-3 coins": false,
+    "100+ signals": true
+   },
+   "pass": false
+  }
+ }
+}
