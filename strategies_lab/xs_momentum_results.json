@@ -1,0 +1,107 @@
+{
+ "picked": [
+  14,
+  10
+ ],
+ "train": {
+  "ret": 27.17,
+  "sharpe": 1.35,
+  "dd": -10.18,
+  "n": 365
+ },
+ "test": {
+  "ret": 10.74,
+  "sharpe": 0.74,
+  "dd": -13.43,
+  "n": 365
+ },
+ "quarters": [
+  5.15,
+  3.93,
+  -2.33,
+  3.76
+ ],
+ "x2": 6.77,
+ "checks": {
+  "return > 0": true,
+  "Sharpe > 1.0": false,
+  ">= 3 quarters positive": true,
+  "max drawdown better than -20%": true,
+  "positive at 2x costs": true
+ },
+ "pass": false,
+ "table": [
+  {
+   "set": [
+    7,
+    5
+   ],
+   "train": {
+    "ret": -8.51,
+    "sharpe": -0.17,
+    "dd": -36.04,
+    "n": 365
+   }
+  },
+  {
+   "set": [
+    7,
+    10
+   ],
+   "train": {
+    "ret": 1.89,
+    "sharpe": 0.19,
+    "dd": -23.83,
+    "n": 365
+   }
+  },
+  {
+   "set": [
+    14,
+    5
+   ],
+   "train": {
+    "ret": 5.74,
+    "sharpe": 0.34,
+    "dd": -19.95,
+    "n": 365
+   }
+  },
+  {
+   "set": [
+    14,
+    10
+   ],
+   "train": {
+    "ret": 27.17,
+    "sharpe": 1.35,
+    "dd": -10.18,
+    "n": 365
+   }
+  },
+  {
+   "set": [
+    28,
+    5
+   ],
+   "train": {
+    "ret": -7.3,
+    "sharpe": -0.11,
+    "dd": -19.46,
+    "n": 365
+   }
+  },
+  {
+   "set": [
+    28,
+    10
+   ],
+   "train": {
+    "ret": 9.88,
+    "sharpe": 0.56,
+    "dd": -11.97,
+    "n": 365
+   }
+  }
+ ]
+}
