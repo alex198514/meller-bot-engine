@@ -19,9 +19,12 @@ from fetch_history import fetch_json
 
 DAY = 86_400_000
 COST = 0.0008
-N, D, VOLN = 50, 7, 60
-STATE = os.path.join(HERE, "data", "carry_live.json")
-MD = os.path.join(HERE, "data", "carry_live.md")
+N, D, VOLN = int(os.environ.get("CARRY_N", "50")), 7, 60
+# shadow track (30.12.2026): CARRY_N=120 CARRY_TAG=n120 runs the carry_v2 train pick next to the live rule,
+# observation only, separate files; the default run (N=50) and its pass rule are unchanged.
+TAG = os.environ.get("CARRY_TAG", "")
+STATE = os.path.join(HERE, "data", f"carry_live{'_' + TAG if TAG else ''}.json")
+MD = os.path.join(HERE, "data", f"carry_live{'_' + TAG if TAG else ''}.md")
 FAPI = ["https://fapi.binance.com/fapi/v1/fundingRate", "https://www.binance.com/fapi/v1/fundingRate"]
 PREM = "https://data.binance.vision/data/futures/um/daily/premiumIndexKlines/{f}/1h/{f}-1h-{d}.zip"
 _blocked = []
@@ -157,7 +160,7 @@ def main():
     else: st["eq"][-1]["eq"] = round(eq, 5)
     json.dump(st, open(STATE, "w"), indent=1)
     wk = st["weeks"]
-    lines = ["# funding carry: observation (paper, no money, no pushes)", "",
+    lines = [f"# funding carry{(' shadow ' + TAG + ' (N=' + str(N) + ')') if TAG else ''}: observation (paper, no money, no pushes)", "",
              f"Start {st['start']}, last day {dlast}. Equity {100 * (eq - 1):+.2f}% after costs and funding.", "",
              "Pass after 6 weeks: equity up and no week worse than -5%.", "",
              "| week from | return % | longs | shorts | funding source |", "|---|---|---|---|---|"]
