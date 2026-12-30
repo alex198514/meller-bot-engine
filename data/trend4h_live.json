@@ -1,6 +1,6 @@
 {
- "updated": "2026-12-30 16:00",
- "last_candle": "2026-12-30 08:00",
+ "updated": "2026-12-30 22:00",
+ "last_candle": "2026-12-30 16:00",
  "btc_regime": "down",
  "forward_start": "2026-12-28",
  "forward": {
@@ -24,10 +24,10 @@
    "entry": 0.7604,
    "r1": 0.019107086215658087,
    "opened": 1798473600000,
-   "stop": 0.779507086215658,
-   "unrealized_r": 0.156,
+   "stop": 0.7774083341317702,
+   "unrealized_r": 0.737,
    "symbol": "XRPUSDT",
-   "last": 0.7562
+   "last": 0.7451
   }
  ],
  "open_older": [],
