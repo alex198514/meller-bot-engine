@@ -1,6 +1,6 @@
 # funding carry: observation (paper, no money, no pushes)
 
-Start 2026-11-29, last day 2026-12-29. Equity -1.63% after costs and funding.
+Start 2026-11-29, last day 2026-12-30. Equity -1.29% after costs and funding.
 
 Pass after 6 weeks: equity up and no week worse than -5%.
 
