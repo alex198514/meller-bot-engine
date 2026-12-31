@@ -1,35 +1,34 @@
 {
- "updated": "2026-12-30 22:00",
- "last_candle": "2026-12-30 16:00",
+ "updated": "2026-12-31 06:05",
+ "last_candle": "2026-12-31 00:00",
  "btc_regime": "down",
  "forward_start": "2026-12-28",
  "forward": {
-  "closed": 0,
+  "closed": 1,
   "wins": 0,
-  "win_rate": null,
-  "avg_r": null,
-  "total_r": 0
+  "win_rate": 0.0,
+  "avg_r": -0.954,
+  "total_r": -0.95
  },
- "forward_trades": [],
- "replay_since_2026_11_15": {
-  "closed": 24,
-  "wins": 8,
-  "win_rate": 33.3,
-  "avg_r": 0.213,
-  "total_r": 5.12
- },
- "open": [
+ "forward_trades": [
   {
-   "side": "short",
-   "entry": 0.7604,
-   "r1": 0.019107086215658087,
-   "opened": 1798473600000,
-   "stop": 0.7774083341317702,
-   "unrealized_r": 0.737,
    "symbol": "XRPUSDT",
-   "last": 0.7451
+   "side": "short",
+   "opened": 1798473600000,
+   "closed": 1798675200000,
+   "entry": 0.7604,
+   "exit": 0.7774083341317702,
+   "r": -0.954
   }
  ],
+ "replay_since_2026_11_15": {
+  "closed": 25,
+  "wins": 8,
+  "win_rate": 32.0,
+  "avg_r": 0.167,
+  "total_r": 4.17
+ },
+ "open": [],
  "open_older": [],
  "rules": {
   "entry_n": 20,

@@ -1,18 +1,18 @@
 # trend4h - observation only (paper, no pushes, not a recommendation)
 
-Updated 2026-12-30 22:00 UTC, last closed 4h candle 2026-12-30 16:00, BTC regime: down.
+Updated 2026-12-31 06:05 UTC, last closed 4h candle 2026-12-31 00:00, BTC regime: down.
 
 ## Forward test (entries from 2026-12-28)
-Closed 0, wins 0, win rate None%, avg R None, total R 0.
+Closed 1, wins 0, win rate 0.0%, avg R -0.954, total R -0.95.
 Pass rule: at least 20 closed trades and avg R > +0.10, then the user decides.
 
 | opened | closed | coin | side | R |
 |---|---|---|---|---|
+| 2026-12-28 16:00 | 2026-12-31 00:00 | XRPUSDT | short | -0.95 |
 
 ## Open now
 
 | coin | side | since | entry | stop | unrealized R |
 |---|---|---|---|---|---|
-| XRPUSDT | short | 2026-12-28 16:00 | 0.7604 | 0.777408 | +0.74 |
 
-Replay for comparison (rules applied to 15.11-today, not a forward test): closed 24, avg R 0.213, total R 5.12.
+Replay for comparison (rules applied to 15.11-today, not a forward test): closed 25, avg R 0.167, total R 4.17.
