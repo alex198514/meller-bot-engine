@@ -1,6 +1,6 @@
 # trend4h - observation only (paper, no pushes, not a recommendation)
 
-Updated 2026-12-31 16:20 UTC, last closed 4h candle 2026-12-31 12:00, BTC regime: down.
+Updated 2027-01-01 01:21 UTC, last closed 4h candle 2026-12-31 20:00, BTC regime: down.
 
 ## Forward test (entries from 2026-12-28)
 Closed 1, wins 0, win rate 0.0%, avg R -0.954, total R -0.95.
