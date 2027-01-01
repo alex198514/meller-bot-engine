@@ -1,6 +1,6 @@
 # funding carry shadow n120 (N=120): observation (paper, no money, no pushes)
 
-Start 2026-12-29, last day 2026-12-30. Equity -0.09% after costs and funding.
+Start 2026-12-29, last day 2026-12-31. Equity -0.33% after costs and funding.
 
 Pass after 6 weeks: equity up and no week worse than -5%.
 
