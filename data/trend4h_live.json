@@ -1,6 +1,6 @@
 {
- "updated": "2027-01-01 22:12",
- "last_candle": "2027-01-01 16:00",
+ "updated": "2027-01-02 05:56",
+ "last_candle": "2027-01-02 00:00",
  "btc_regime": "down",
  "forward_start": "2026-12-28",
  "forward": {
@@ -28,7 +28,38 @@
   "avg_r": 0.167,
   "total_r": 4.17
  },
- "open": [],
+ "open": [
+  {
+   "side": "short",
+   "entry": 0.044,
+   "r1": 0.0016211272098317448,
+   "opened": 1798848000000,
+   "stop": 0.04562112720983174,
+   "unrealized_r": 0.055,
+   "symbol": "DOGEUSDT",
+   "last": 0.04384
+  },
+  {
+   "side": "short",
+   "entry": 7.214,
+   "r1": 0.28612291420651653,
+   "opened": 1798848000000,
+   "stop": 7.500122914206517,
+   "unrealized_r": 0.131,
+   "symbol": "LINKUSDT",
+   "last": 7.165
+  },
+  {
+   "side": "short",
+   "entry": 0.511,
+   "r1": 0.02180364710862175,
+   "opened": 1798848000000,
+   "stop": 0.5328036471086217,
+   "unrealized_r": 0.284,
+   "symbol": "DOTUSDT",
+   "last": 0.504
+  }
+ ],
  "open_older": [],
  "rules": {
   "entry_n": 20,
